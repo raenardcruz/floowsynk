@@ -98,5 +98,6 @@ export const historyClicked = async (historyItem: WorkflowHistory.AsObject) => {
             replayData.value.push(response.toObject())
         }
     }
+    selectedReplayData.value = Math.max(0, replayData.value.length - 1)
     showReplayData.value = true
 }

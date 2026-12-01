@@ -111,7 +111,7 @@ export const useWorkflowCanvasControlButtonActions = (props: WorkflowCanvasProps
       }
     })
     stream.on('end', () => {
-      selectedReplayData.value = 0
+      selectedReplayData.value = Math.max(0, replayData.value.length - 1)
       showReplayData.value = true
     })
   }

@@ -82,14 +82,20 @@ const selectedVariableKey = ref<string>('')
 const selectedVariableValue = ref<string>('')
 const showVariableModal = ref<boolean>(false)
 
+const { list, containerProps, wrapperProps, scrollTo } = useVirtualList(replayData, {
+    itemHeight: 40,
+})
+
 if (replayData.value.length > 0) {
-    selectedReplayData.value = 0
+    selectedReplayData.value = replayData.value.length - 1
 }
 
 onMounted(() => {
     if (replayData.value.length > 0) {
-        selectedReplayData.value = 0
+        const lastIndex = replayData.value.length - 1
+        selectedReplayData.value = lastIndex
         nextTick(() => {
+            scrollTo(lastIndex)
             requestAnimationFrame(() => {
                 replayFocusTrigger.value++
             })
@@ -100,10 +106,6 @@ onMounted(() => {
 const currentSelectedNode = computed(() => {
     if (!replayData.value || replayData.value.length === 0) return null
     return replayData.value[selectedReplayData.value] || null
-})
-
-const { list, containerProps, wrapperProps } = useVirtualList(replayData, {
-    itemHeight: 40,
 })
 
 const formatValueForDisplay = (val: any): string => {
