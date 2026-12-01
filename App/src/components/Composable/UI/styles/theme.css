@@ -115,23 +115,6 @@
   --z-tooltip: 1070;
 }
 
-/* Dark Theme */
-[data-theme="dark"] {
-  --color-background: var(--grey-1, #111827);
-  --color-surface: var(--grey-2, #374151);
-  --color-surface-hover: var(--grey-3, #6B7280);
-  --color-surface-active: var(--grey-4, #D1D5DB);
-  
-  --color-text-primary: var(--white-1, #FFFFFF);
-  --color-text-secondary: var(--white-3, #F3F4F6);
-  --color-text-muted: var(--white-4, #E5E7EB);
-  --color-text-disabled: var(--grey-3, #6B7280);
-  --color-text-inverse: var(--grey-1, #111827);
-  
-  --color-border: var(--grey-3, #6B7280);
-  --color-border-hover: var(--grey-4, #D1D5DB);
-}
-
 /* Component Base Classes */
 .component-base {
   box-sizing: border-box;

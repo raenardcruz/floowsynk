@@ -15,8 +15,8 @@
             </Row>
         </div>
     </div>
-    <Teleport :to="'#' + canvasId">
-        <div class="replay-data--sidebar" v-if="currentSelectedNode">
+    <Teleport :to="'#' + canvasId" v-if="currentSelectedNode">
+        <div class="replay-data--sidebar">
             <div class="sidebar-header">
                 <span class="material-symbols-outlined">analytics</span>
                 <span>Execution Step Details</span>
@@ -63,7 +63,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import { useWorkflowCanvasStore } from '@/views/Workflow/Canvas/Workflow.Canvas.hooks'
 import { StepSelected } from './ReplaySteps.helper'
 import { ReplayDataProps } from './ReplaySteps.types'
@@ -75,7 +75,7 @@ import { Modal } from '@/components/Composable/UI/Modal'
 import { MonacoEditor } from '@/components/Composable/UI/MonacoEditor'
 
 const props = defineProps<ReplayDataProps>()
-const { replayData, selectedReplayData } = useWorkflowCanvasStore(props.tabId)
+const { replayData, selectedReplayData, replayFocusTrigger } = useWorkflowCanvasStore(props.tabId)
 const { canvasId } = useFloowsynkNodeHooks(props.tabId)
 
 const selectedVariableKey = ref<string>('')
@@ -85,6 +85,17 @@ const showVariableModal = ref<boolean>(false)
 if (replayData.value.length > 0) {
     selectedReplayData.value = 0
 }
+
+onMounted(() => {
+    if (replayData.value.length > 0) {
+        selectedReplayData.value = 0
+        nextTick(() => {
+            requestAnimationFrame(() => {
+                replayFocusTrigger.value++
+            })
+        })
+    }
+})
 
 const currentSelectedNode = computed(() => {
     if (!replayData.value || replayData.value.length === 0) return null
@@ -152,6 +163,12 @@ const variables = computed(() => {
 const getStatus = (status: number) => {
     if (status === NodeStatus.FAILED) {
         return 'Failed'
+    }
+    if (status === NodeStatus.INFO) {
+        return 'Info'
+    }
+    if (status === NodeStatus.RUNNING) {
+        return 'Running'
     }
     return 'Success'
 }

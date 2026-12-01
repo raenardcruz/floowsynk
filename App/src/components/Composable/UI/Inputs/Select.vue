@@ -272,11 +272,6 @@ defineExpose<SelectExposed>({
   display: none;
 }
 
-/* Dark theme support */
-[data-theme="dark"] :deep(.select-float-label .p-float-label-active label) {
-  background: var(--p-surface-900, #111827);
-}
-
 /* Custom component support in options */
 :deep(.p-select-option .custom-option-component) {
   width: 100%;

@@ -103,7 +103,7 @@ func (db *DatabaseConnection) GetWorkflows(limit, offset int) (*pb.WorkflowList,
 func (db *DatabaseConnection) GetWorkflowsEnv(limit, offset int, env string) (*pb.WorkflowList, error) {
 	tableName := db.TableFor(env, "workflows")
 	var workflows []Workflow
-	if err := db.conn.Table(tableName).Where("source_workflow_id = '' OR source_workflow_id IS NULL").Limit(limit).Offset(offset).Find(&workflows).Error; err != nil {
+	if err := db.conn.Table(tableName).Where("(source_workflow_id = '' OR source_workflow_id IS NULL) AND id NOT LIKE 'test-%'").Limit(limit).Offset(offset).Find(&workflows).Error; err != nil {
 		log.Printf("Error querying workflows from %s: %v", tableName, err)
 		return nil, err
 	}
@@ -219,6 +219,33 @@ func (db *DatabaseConnection) GetWorkflowEnv(id string, env string) (*pb.Workflo
 	}
 
 	return workflow, nil
+}
+
+func (db *DatabaseConnection) GetWorkflowNamesByIDs(ids []string) (map[string]string, error) {
+	return db.GetWorkflowNamesByIDsEnv(ids, "staging")
+}
+
+func (db *DatabaseConnection) GetWorkflowNamesByIDsEnv(ids []string, env string) (map[string]string, error) {
+	result := make(map[string]string)
+	if len(ids) == 0 {
+		return result, nil
+	}
+	if db == nil || db.conn == nil {
+		return nil, fmt.Errorf("database connection is nil")
+	}
+	tableName := db.TableFor(env, "workflows")
+	type workflowNameRow struct {
+		ID   string `gorm:"column:id"`
+		Name string `gorm:"column:name"`
+	}
+	var rows []workflowNameRow
+	if err := db.conn.Table(tableName).Select("id, name").Where("id IN ?", ids).Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		result[row.ID] = row.Name
+	}
+	return result, nil
 }
 
 func (db *DatabaseConnection) GetWebhookWorkflow(id string) (*pb.Workflow, error) {
@@ -486,8 +513,6 @@ func (db *DatabaseConnection) RevertWorkflowToStaging(workflowID string) (*pb.Wo
 		return nil, fmt.Errorf("failed to delete duplicate workflow record: %w", res.Error)
 	}
 	log.Printf("RevertWorkflowToStaging deleted %d duplicate record(s) for targetID %s (workflowID %s)", res.RowsAffected, targetID, workflowID)
-
-	db.conn.Exec(fmt.Sprintf("UPDATE %s SET is_modified = false WHERE id = ? OR id = ?", prodTable), targetID, workflowID)
 
 	DeleteCache(ctx, fmt.Sprintf("workflow:production:%s", targetID))
 	DeleteCache(ctx, fmt.Sprintf("workflow:staging:%s", targetID))

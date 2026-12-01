@@ -226,4 +226,4 @@ export interface ThemeConfig {
 /**
  * Theme mode type
  */
-export type ThemeMode = 'light' | 'dark' | 'auto'
+export type ThemeMode = 'light'

@@ -21,6 +21,18 @@
                     <i class="pi pi-box"></i>
                     <span>Connectors</span>
                 </router-link>
+                <router-link to="/rag" class="nav-tab-item" :class="{ active: route.path.startsWith('/rag') }">
+                    <i class="pi pi-bolt"></i>
+                    <span>RAG Knowledge</span>
+                </router-link>
+                <router-link to="/help" class="nav-tab-item" :class="{ active: route.path.startsWith('/help') }">
+                    <i class="pi pi-compass"></i>
+                    <span>Help &amp; Guide</span>
+                </router-link>
+                <router-link to="/settings" class="nav-tab-item" :class="{ active: route.path.startsWith('/settings') }">
+                    <i class="pi pi-cog"></i>
+                    <span>Settings</span>
+                </router-link>
             </div>
         </template>
         
@@ -41,6 +53,15 @@
                     </div>
                     <span class="user-name">{{ userName }}</span>
                 </div>
+                <!-- Quick Help & Walkthrough Button -->
+                <router-link
+                    to="/help"
+                    class="help-quick-btn"
+                    :class="{ active: route.path.startsWith('/help') }"
+                    title="Interactive Help & 3D Walkthrough (Shortcut: ?)"
+                >
+                    <span class="material-symbols-outlined">help</span>
+                </router-link>
                 <div class="logout" @click="logout" title="Log Out">
                     <span class="material-symbols-outlined">logout</span>
                 </div>
@@ -62,12 +83,13 @@ import Toolbar from 'primevue/toolbar'
 import Logo from "@/components/Composable/Logo/Logo.vue"
 import AppDrawer from "./AppDrawer"
 import { openAppDrawer, logout, pageInit } from './Home.helper'
-import { useRoute } from 'vue-router'
-import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useStorage } from '@vueuse/core'
 import { SESSION_USER_KEY } from '@/views/Login/Login.constants'
 
 const route = useRoute()
+const router = useRouter()
 const userName = useStorage(SESSION_USER_KEY, 'Guest')
 const currentEnv = ref<'staging' | 'production'>(
     (localStorage.getItem('app_environment') as 'staging' | 'production') || 'staging'
@@ -77,6 +99,31 @@ const onEnvChange = () => {
     localStorage.setItem('app_environment', currentEnv.value)
     window.location.reload()
 }
+
+const onGlobalKeydown = (e: KeyboardEvent) => {
+    if (e.key !== '?') return
+    const target = e.target as HTMLElement | null
+    if (
+        target &&
+        (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable)
+    ) {
+        return
+    }
+    if (!route.path.startsWith('/help')) {
+        router.push('/help')
+    }
+}
+
+onMounted(() => {
+    window.addEventListener('keydown', onGlobalKeydown)
+})
+
+onBeforeUnmount(() => {
+    window.removeEventListener('keydown', onGlobalKeydown)
+})
 
 pageInit();
 </script>

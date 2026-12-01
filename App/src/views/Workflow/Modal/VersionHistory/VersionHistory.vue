@@ -1,6 +1,7 @@
 <template>
-    <div class="version-history-overlay" v-if="visible" @click.self="close">
-        <div class="version-history-panel">
+    <transition name="drawer-slide-right">
+        <div class="version-history-overlay" v-if="visible" @click.self="close">
+            <div class="version-history-panel">
             <!-- Header -->
             <div class="vh-header">
                 <div class="vh-header-left">
@@ -16,7 +17,7 @@
             </div>
 
             <!-- Publish Current Banner -->
-            <div class="vh-publish-banner">
+            <div class="vh-publish-banner" v-if="!isGuest">
                 <div class="vh-publish-info">
                     <span class="material-symbols-outlined">rocket_launch</span>
                     <span>Push current live workflow to <strong>Production</strong></span>
@@ -62,9 +63,9 @@
                                     placeholder="Enter label..."
                                     autofocus
                                 />
-                                <span v-else class="vh-version-label" @dblclick="startEdit(version)">
+                                <span v-else class="vh-version-label" @dblclick="!isGuest && startEdit(version)">
                                     {{ version.label || `v${version.versionNum}` }}
-                                    <span class="material-symbols-outlined vh-edit-icon" title="Edit label">edit</span>
+                                    <span v-if="!isGuest" class="material-symbols-outlined vh-edit-icon" title="Edit label">edit</span>
                                 </span>
                                 <div class="vh-version-details">
                                     <span class="material-symbols-outlined detail-icon">schedule</span>
@@ -75,7 +76,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="vh-version-actions">
+                        <div class="vh-version-actions" v-if="!isGuest">
                             <button
                                 class="vh-action-btn vh-publish-version-btn"
                                 @click="handlePublishVersion(version)"
@@ -99,36 +100,41 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
-    </div>
+    </transition>
 
     <!-- Confirm Publish Dialog -->
-    <div class="vh-confirm-overlay" v-if="confirmPublish" @click.self="confirmPublish = null">
-        <div class="vh-confirm-dialog">
-            <div class="vh-confirm-icon">
-                <span class="material-symbols-outlined">rocket_launch</span>
-            </div>
-            <h3>Publish to Production?</h3>
-            <p>
-                You are about to publish
-                <strong>{{ confirmPublish.label || 'the current workflow' }}</strong>
-                to the <span class="prod-badge">PRODUCTION</span> environment.
-                This will overwrite the live production data.
-            </p>
-            <div class="vh-confirm-actions">
-                <button class="vh-btn-cancel" @click="confirmPublish = null">Cancel</button>
-                <button class="vh-btn-confirm" @click="executePublish">
-                    <span class="material-symbols-outlined">check</span>
-                    Yes, Publish
-                </button>
+    <transition name="modal-pop">
+        <div class="vh-confirm-overlay" v-if="confirmPublish" @click.self="confirmPublish = null">
+            <div class="vh-confirm-dialog">
+                <div class="vh-confirm-icon">
+                    <span class="material-symbols-outlined">rocket_launch</span>
+                </div>
+                <h3>Publish to Production?</h3>
+                <p>
+                    You are about to publish
+                    <strong>{{ confirmPublish.label || 'the current workflow' }}</strong>
+                    to the <span class="prod-badge">PRODUCTION</span> environment.
+                    This will overwrite the live production data.
+                </p>
+                <div class="vh-confirm-actions">
+                    <button class="vh-btn-cancel" @click="confirmPublish = null">Cancel</button>
+                    <button class="vh-btn-confirm" @click="executePublish">
+                        <span class="material-symbols-outlined">check</span>
+                        Yes, Publish
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
+    </transition>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue'
+import { ref, watch, nextTick, computed } from 'vue'
 import { listWorkflowVersions, restoreWorkflowVersion, publishWorkflow } from '../../Canvas/Workflow.Canvas.versions.api'
+
+const isGuest = computed(() => localStorage.getItem('sessionToken') === 'guest')
 
 const props = defineProps<{
     visible: boolean
@@ -186,27 +192,36 @@ watch(() => props.visible, (val) => {
 })
 
 const startEdit = (version: VersionObj) => {
+    if (isGuest.value) return
     editingId.value = version.id
     editingLabel.value = version.label || `v${version.versionNum}`
     nextTick(() => labelInput.value?.focus())
 }
 
 const saveLabel = (version: VersionObj) => {
+    if (isGuest.value) {
+        editingId.value = null
+        return
+    }
     if (editingLabel.value.trim()) {
         version.label = editingLabel.value.trim()
     }
     editingId.value = null
 }
 
+import { useToast } from 'primevue/usetoast'
+const toast = useToast()
+
 const handleRestore = async (version: VersionObj) => {
-    if (!confirm(`Restore to "${version.label || `v${version.versionNum}`}"? The current workflow will be replaced.`)) return
+    if (isGuest.value) return
     isRestoring.value = true
     try {
         await restoreWorkflowVersion(version)
+        toast.add({ severity: 'success', summary: 'Restored', detail: `Restored to ${version.label || `v${version.versionNum}`}`, life: 3000 })
         emit('restored')
         close()
     } catch (err) {
-        alert('Failed to restore version. Please try again.')
+        toast.add({ severity: 'error', summary: 'Restore Failed', detail: 'Could not restore version.', life: 4000 })
         console.error(err)
     } finally {
         isRestoring.value = false
@@ -214,14 +229,17 @@ const handleRestore = async (version: VersionObj) => {
 }
 
 const handlePublishVersion = (version: VersionObj) => {
+    if (isGuest.value) return
     confirmPublish.value = { label: version.label || `v${version.versionNum}`, versionId: version.id }
 }
 
 const handlePublishCurrent = () => {
+    if (isGuest.value) return
     confirmPublish.value = { label: 'current live workflow', versionId: '' }
 }
 
 const executePublish = async () => {
+    if (isGuest.value) return
     if (!confirmPublish.value) return
     isPublishing.value = true
     const { versionId } = confirmPublish.value
@@ -230,14 +248,14 @@ const executePublish = async () => {
         const resp = await publishWorkflow(props.workflowId, versionId)
         const result = resp as any
         if (result.getSuccess()) {
-            alert(`✅ ${result.getMessage()}`)
+            toast.add({ severity: 'success', summary: 'Published', detail: result.getMessage() || 'Published successfully.', life: 3000 })
             await loadVersions()
             emit('restored')
         } else {
-            alert(`❌ Publish failed: ${result.getMessage()}`)
+            toast.add({ severity: 'error', summary: 'Publish Failed', detail: result.getMessage() || 'Publish failed.', life: 5000 })
         }
     } catch (err) {
-        alert('Failed to publish. Please try again.')
+        toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to publish. Please try again.', life: 4000 })
         console.error(err)
     } finally {
         isPublishing.value = false

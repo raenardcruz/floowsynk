@@ -202,9 +202,4 @@ defineExpose<TextInputExposed>({
   padding: 0 0.25rem;
   color: var(--p-primary-color, black) !important;
 }
-
-/* Dark theme support */
-[data-theme="dark"] :deep(.text-input-float-label .p-float-label-active label) {
-  background: var(--p-surface-900, #111827);
-}
 </style>

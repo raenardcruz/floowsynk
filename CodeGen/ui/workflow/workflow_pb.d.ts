@@ -4,6 +4,8 @@ import * as google_protobuf_empty_pb from 'google-protobuf/google/protobuf/empty
 
 
 export class RunWorkflowIdRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: RunWorkflowIdRequest.AsObject);
   getId(): string;
   setId(value: string): RunWorkflowIdRequest;
 
@@ -26,6 +28,8 @@ export namespace RunWorkflowIdRequest {
 }
 
 export class WorkflowHistoryList extends jspb.Message {
+  constructor();
+  constructor(opt_data?: WorkflowHistoryList.AsObject);
   getHistoryList(): Array<WorkflowHistory>;
   setHistoryList(value: Array<WorkflowHistory>): WorkflowHistoryList;
   clearHistoryList(): WorkflowHistoryList;
@@ -46,6 +50,8 @@ export namespace WorkflowHistoryList {
 }
 
 export class WorkflowHistory extends jspb.Message {
+  constructor();
+  constructor(opt_data?: WorkflowHistory.AsObject);
   getId(): string;
   setId(value: string): WorkflowHistory;
 
@@ -80,6 +86,8 @@ export namespace WorkflowHistory {
 }
 
 export class WorkflowHistoryRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: WorkflowHistoryRequest.AsObject);
   getId(): string;
   setId(value: string): WorkflowHistoryRequest;
 
@@ -102,6 +110,8 @@ export namespace WorkflowHistoryRequest {
 }
 
 export class ListWorkflowHistoryRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: ListWorkflowHistoryRequest.AsObject);
   getEnvironment(): Environment;
   setEnvironment(value: Environment): ListWorkflowHistoryRequest;
 
@@ -120,6 +130,8 @@ export namespace ListWorkflowHistoryRequest {
 }
 
 export class WorkflowHistoryResponse extends jspb.Message {
+  constructor();
+  constructor(opt_data?: WorkflowHistoryResponse.AsObject);
   getDataList(): Array<ReplayData>;
   setDataList(value: Array<ReplayData>): WorkflowHistoryResponse;
   clearDataList(): WorkflowHistoryResponse;
@@ -140,6 +152,8 @@ export namespace WorkflowHistoryResponse {
 }
 
 export class ReplayData extends jspb.Message {
+  constructor();
+  constructor(opt_data?: ReplayData.AsObject);
   getNodeid(): string;
   setNodeid(value: string): ReplayData;
 
@@ -176,6 +190,8 @@ export namespace ReplayData {
 }
 
 export class PageRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: PageRequest.AsObject);
   getLimit(): number;
   setLimit(value: number): PageRequest;
 
@@ -202,6 +218,8 @@ export namespace PageRequest {
 }
 
 export class GetWorkflowRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: GetWorkflowRequest.AsObject);
   getId(): string;
   setId(value: string): GetWorkflowRequest;
 
@@ -224,6 +242,8 @@ export namespace GetWorkflowRequest {
 }
 
 export class WorkflowList extends jspb.Message {
+  constructor();
+  constructor(opt_data?: WorkflowList.AsObject);
   getTotal(): number;
   setTotal(value: number): WorkflowList;
 
@@ -248,6 +268,8 @@ export namespace WorkflowList {
 }
 
 export class Workflow extends jspb.Message {
+  constructor();
+  constructor(opt_data?: Workflow.AsObject);
   getId(): string;
   setId(value: string): Workflow;
 
@@ -339,6 +361,8 @@ export namespace Workflow {
 }
 
 export class WorkflowVersion extends jspb.Message {
+  constructor();
+  constructor(opt_data?: WorkflowVersion.AsObject);
   getId(): string;
   setId(value: string): WorkflowVersion;
 
@@ -393,6 +417,8 @@ export namespace WorkflowVersion {
 }
 
 export class WorkflowVersionList extends jspb.Message {
+  constructor();
+  constructor(opt_data?: WorkflowVersionList.AsObject);
   getVersionsList(): Array<WorkflowVersion>;
   setVersionsList(value: Array<WorkflowVersion>): WorkflowVersionList;
   clearVersionsList(): WorkflowVersionList;
@@ -413,6 +439,8 @@ export namespace WorkflowVersionList {
 }
 
 export class GetWorkflowVersionsRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: GetWorkflowVersionsRequest.AsObject);
   getWorkflowid(): string;
   setWorkflowid(value: string): GetWorkflowVersionsRequest;
 
@@ -435,6 +463,8 @@ export namespace GetWorkflowVersionsRequest {
 }
 
 export class PublishWorkflowRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: PublishWorkflowRequest.AsObject);
   getWorkflowid(): string;
   setWorkflowid(value: string): PublishWorkflowRequest;
 
@@ -461,6 +491,8 @@ export namespace PublishWorkflowRequest {
 }
 
 export class PublishWorkflowResponse extends jspb.Message {
+  constructor();
+  constructor(opt_data?: PublishWorkflowResponse.AsObject);
   getSuccess(): boolean;
   setSuccess(value: boolean): PublishWorkflowResponse;
 
@@ -483,6 +515,8 @@ export namespace PublishWorkflowResponse {
 }
 
 export class Edge extends jspb.Message {
+  constructor();
+  constructor(opt_data?: Edge.AsObject);
   getId(): string;
   setId(value: string): Edge;
 
@@ -561,6 +595,8 @@ export namespace Edge {
 }
 
 export class Node extends jspb.Message {
+  constructor();
+  constructor(opt_data?: Node.AsObject);
   getId(): string;
   setId(value: string): Node;
 
@@ -700,6 +736,8 @@ export namespace Node {
 }
 
 export class NodeData extends jspb.Message {
+  constructor();
+  constructor(opt_data?: NodeData.AsObject);
   getName(): string;
   setName(value: string): NodeData;
   hasName(): boolean;
@@ -810,6 +848,36 @@ export class NodeData extends jspb.Message {
   hasWeeks(): boolean;
   clearWeeks(): NodeData;
 
+  getRagconnectionid(): string;
+  setRagconnectionid(value: string): NodeData;
+  hasRagconnectionid(): boolean;
+  clearRagconnectionid(): NodeData;
+
+  getRagprompt(): string;
+  setRagprompt(value: string): NodeData;
+  hasRagprompt(): boolean;
+  clearRagprompt(): NodeData;
+
+  getRagtopk(): number;
+  setRagtopk(value: number): NodeData;
+  hasRagtopk(): boolean;
+  clearRagtopk(): NodeData;
+
+  getRagsystemprompt(): string;
+  setRagsystemprompt(value: string): NodeData;
+  hasRagsystemprompt(): boolean;
+  clearRagsystemprompt(): NodeData;
+
+  getRagoutputvar(): string;
+  setRagoutputvar(value: string): NodeData;
+  hasRagoutputvar(): boolean;
+  clearRagoutputvar(): NodeData;
+
+  getRagllmconnectionid(): string;
+  setRagllmconnectionid(value: string): NodeData;
+  hasRagllmconnectionid(): boolean;
+  clearRagllmconnectionid(): NodeData;
+
   serializeBinary(): Uint8Array;
   toObject(includeInstance?: boolean): NodeData.AsObject;
   static toObject(includeInstance: boolean, msg: NodeData): NodeData.AsObject;
@@ -842,6 +910,12 @@ export namespace NodeData {
     type?: string;
     interval?: number;
     weeks?: NodeDataArray.AsObject;
+    ragconnectionid?: string;
+    ragprompt?: string;
+    ragtopk?: number;
+    ragsystemprompt?: string;
+    ragoutputvar?: string;
+    ragllmconnectionid?: string;
   };
 
   export enum NameCase {
@@ -953,9 +1027,41 @@ export namespace NodeData {
     _WEEKS_NOT_SET = 0,
     WEEKS = 22,
   }
+
+  export enum RagconnectionidCase {
+    _RAGCONNECTIONID_NOT_SET = 0,
+    RAGCONNECTIONID = 23,
+  }
+
+  export enum RagpromptCase {
+    _RAGPROMPT_NOT_SET = 0,
+    RAGPROMPT = 24,
+  }
+
+  export enum RagtopkCase {
+    _RAGTOPK_NOT_SET = 0,
+    RAGTOPK = 25,
+  }
+
+  export enum RagsystempromptCase {
+    _RAGSYSTEMPROMPT_NOT_SET = 0,
+    RAGSYSTEMPROMPT = 26,
+  }
+
+  export enum RagoutputvarCase {
+    _RAGOUTPUTVAR_NOT_SET = 0,
+    RAGOUTPUTVAR = 27,
+  }
+
+  export enum RagllmconnectionidCase {
+    _RAGLLMCONNECTIONID_NOT_SET = 0,
+    RAGLLMCONNECTIONID = 28,
+  }
 }
 
 export class NodeDataArray extends jspb.Message {
+  constructor();
+  constructor(opt_data?: NodeDataArray.AsObject);
   getType(): ArrayDataType;
   setType(value: ArrayDataType): NodeDataArray;
 
@@ -998,6 +1104,8 @@ export namespace NodeDataArray {
 }
 
 export class NodeIcon extends jspb.Message {
+  constructor();
+  constructor(opt_data?: NodeIcon.AsObject);
   getName(): string;
   setName(value: string): NodeIcon;
 
@@ -1020,6 +1128,8 @@ export namespace NodeIcon {
 }
 
 export class NodeDimensions extends jspb.Message {
+  constructor();
+  constructor(opt_data?: NodeDimensions.AsObject);
   getWidth(): number;
   setWidth(value: number): NodeDimensions;
 
@@ -1042,6 +1152,8 @@ export namespace NodeDimensions {
 }
 
 export class NodePosition extends jspb.Message {
+  constructor();
+  constructor(opt_data?: NodePosition.AsObject);
   getX(): number;
   setX(value: number): NodePosition;
 
@@ -1075,6 +1187,8 @@ export namespace NodePosition {
 }
 
 export class KeyValue extends jspb.Message {
+  constructor();
+  constructor(opt_data?: KeyValue.AsObject);
   getKey(): string;
   setKey(value: string): KeyValue;
 
@@ -1097,6 +1211,8 @@ export namespace KeyValue {
 }
 
 export class NodeHandleBounds extends jspb.Message {
+  constructor();
+  constructor(opt_data?: NodeHandleBounds.AsObject);
   getSourceList(): Array<Handle>;
   setSourceList(value: Array<Handle>): NodeHandleBounds;
   clearSourceList(): NodeHandleBounds;
@@ -1123,6 +1239,8 @@ export namespace NodeHandleBounds {
 }
 
 export class Handle extends jspb.Message {
+  constructor();
+  constructor(opt_data?: Handle.AsObject);
   getX(): number;
   setX(value: number): Handle;
 
@@ -1169,6 +1287,8 @@ export namespace Handle {
 }
 
 export class ConnectorTemplateList extends jspb.Message {
+  constructor();
+  constructor(opt_data?: ConnectorTemplateList.AsObject);
   getTemplatesList(): Array<ConnectorProtoTemplate>;
   setTemplatesList(value: Array<ConnectorProtoTemplate>): ConnectorTemplateList;
   clearTemplatesList(): ConnectorTemplateList;
@@ -1189,6 +1309,8 @@ export namespace ConnectorTemplateList {
 }
 
 export class ConnectorFieldProto extends jspb.Message {
+  constructor();
+  constructor(opt_data?: ConnectorFieldProto.AsObject);
   getKey(): string;
   setKey(value: string): ConnectorFieldProto;
 
@@ -1223,6 +1345,8 @@ export namespace ConnectorFieldProto {
 }
 
 export class ConnectorActionProto extends jspb.Message {
+  constructor();
+  constructor(opt_data?: ConnectorActionProto.AsObject);
   getId(): string;
   setId(value: string): ConnectorActionProto;
 
@@ -1257,6 +1381,8 @@ export namespace ConnectorActionProto {
 }
 
 export class ConnectorProtoTemplate extends jspb.Message {
+  constructor();
+  constructor(opt_data?: ConnectorProtoTemplate.AsObject);
   getId(): string;
   setId(value: string): ConnectorProtoTemplate;
 
@@ -1307,6 +1433,8 @@ export namespace ConnectorProtoTemplate {
 }
 
 export class ConnectionList extends jspb.Message {
+  constructor();
+  constructor(opt_data?: ConnectionList.AsObject);
   getConnectionsList(): Array<ConnectionProto>;
   setConnectionsList(value: Array<ConnectionProto>): ConnectionList;
   clearConnectionsList(): ConnectionList;
@@ -1327,6 +1455,8 @@ export namespace ConnectionList {
 }
 
 export class ConnectionProto extends jspb.Message {
+  constructor();
+  constructor(opt_data?: ConnectionProto.AsObject);
   getId(): string;
   setId(value: string): ConnectionProto;
 
@@ -1365,6 +1495,8 @@ export namespace ConnectionProto {
 }
 
 export class ListConnectionsRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: ListConnectionsRequest.AsObject);
   getEnvironment(): Environment;
   setEnvironment(value: Environment): ListConnectionsRequest;
 
@@ -1383,6 +1515,8 @@ export namespace ListConnectionsRequest {
 }
 
 export class DeleteConnectionRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: DeleteConnectionRequest.AsObject);
   getId(): string;
   setId(value: string): DeleteConnectionRequest;
 
@@ -1401,6 +1535,464 @@ export namespace DeleteConnectionRequest {
   export type AsObject = {
     id: string;
     environment: Environment;
+  };
+}
+
+export class RagConnectionProto extends jspb.Message {
+  constructor();
+  constructor(opt_data?: RagConnectionProto.AsObject);
+  getId(): string;
+  setId(value: string): RagConnectionProto;
+
+  getName(): string;
+  setName(value: string): RagConnectionProto;
+
+  getOllamabaseurl(): string;
+  setOllamabaseurl(value: string): RagConnectionProto;
+
+  getEmbeddingmodel(): string;
+  setEmbeddingmodel(value: string): RagConnectionProto;
+
+  getChatmodel(): string;
+  setChatmodel(value: string): RagConnectionProto;
+
+  getDescription(): string;
+  setDescription(value: string): RagConnectionProto;
+
+  getCreatedat(): string;
+  setCreatedat(value: string): RagConnectionProto;
+
+  getUpdatedat(): string;
+  setUpdatedat(value: string): RagConnectionProto;
+
+  getDocumentcount(): number;
+  setDocumentcount(value: number): RagConnectionProto;
+
+  getChunkcount(): number;
+  setChunkcount(value: number): RagConnectionProto;
+
+  getIsmodified(): boolean;
+  setIsmodified(value: boolean): RagConnectionProto;
+
+  getLlmconnectionid(): string;
+  setLlmconnectionid(value: string): RagConnectionProto;
+  hasLlmconnectionid(): boolean;
+  clearLlmconnectionid(): RagConnectionProto;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RagConnectionProto.AsObject;
+  static toObject(includeInstance: boolean, msg: RagConnectionProto): RagConnectionProto.AsObject;
+  static serializeBinaryToWriter(message: RagConnectionProto, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RagConnectionProto;
+  static deserializeBinaryFromReader(message: RagConnectionProto, reader: jspb.BinaryReader): RagConnectionProto;
+}
+
+export namespace RagConnectionProto {
+  export type AsObject = {
+    id: string;
+    name: string;
+    ollamabaseurl: string;
+    embeddingmodel: string;
+    chatmodel: string;
+    description: string;
+    createdat: string;
+    updatedat: string;
+    documentcount: number;
+    chunkcount: number;
+    ismodified: boolean;
+    llmconnectionid?: string;
+  };
+
+  export enum LlmconnectionidCase {
+    _LLMCONNECTIONID_NOT_SET = 0,
+    LLMCONNECTIONID = 12,
+  }
+}
+
+export class ListRagConnectionsRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: ListRagConnectionsRequest.AsObject);
+  getEnvironment(): Environment;
+  setEnvironment(value: Environment): ListRagConnectionsRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ListRagConnectionsRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ListRagConnectionsRequest): ListRagConnectionsRequest.AsObject;
+  static serializeBinaryToWriter(message: ListRagConnectionsRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ListRagConnectionsRequest;
+  static deserializeBinaryFromReader(message: ListRagConnectionsRequest, reader: jspb.BinaryReader): ListRagConnectionsRequest;
+}
+
+export namespace ListRagConnectionsRequest {
+  export type AsObject = {
+    environment: Environment;
+  };
+}
+
+export class RagConnectionList extends jspb.Message {
+  constructor();
+  constructor(opt_data?: RagConnectionList.AsObject);
+  getConnectionsList(): Array<RagConnectionProto>;
+  setConnectionsList(value: Array<RagConnectionProto>): RagConnectionList;
+  clearConnectionsList(): RagConnectionList;
+  addConnections(value?: RagConnectionProto, index?: number): RagConnectionProto;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RagConnectionList.AsObject;
+  static toObject(includeInstance: boolean, msg: RagConnectionList): RagConnectionList.AsObject;
+  static serializeBinaryToWriter(message: RagConnectionList, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RagConnectionList;
+  static deserializeBinaryFromReader(message: RagConnectionList, reader: jspb.BinaryReader): RagConnectionList;
+}
+
+export namespace RagConnectionList {
+  export type AsObject = {
+    connectionsList: Array<RagConnectionProto.AsObject>;
+  };
+}
+
+export class CreateRagConnectionRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: CreateRagConnectionRequest.AsObject);
+  getConnection(): RagConnectionProto | undefined;
+  setConnection(value?: RagConnectionProto): CreateRagConnectionRequest;
+  hasConnection(): boolean;
+  clearConnection(): CreateRagConnectionRequest;
+
+  getEnvironment(): Environment;
+  setEnvironment(value: Environment): CreateRagConnectionRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): CreateRagConnectionRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: CreateRagConnectionRequest): CreateRagConnectionRequest.AsObject;
+  static serializeBinaryToWriter(message: CreateRagConnectionRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): CreateRagConnectionRequest;
+  static deserializeBinaryFromReader(message: CreateRagConnectionRequest, reader: jspb.BinaryReader): CreateRagConnectionRequest;
+}
+
+export namespace CreateRagConnectionRequest {
+  export type AsObject = {
+    connection?: RagConnectionProto.AsObject;
+    environment: Environment;
+  };
+}
+
+export class UpdateRagConnectionRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: UpdateRagConnectionRequest.AsObject);
+  getConnection(): RagConnectionProto | undefined;
+  setConnection(value?: RagConnectionProto): UpdateRagConnectionRequest;
+  hasConnection(): boolean;
+  clearConnection(): UpdateRagConnectionRequest;
+
+  getEnvironment(): Environment;
+  setEnvironment(value: Environment): UpdateRagConnectionRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UpdateRagConnectionRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: UpdateRagConnectionRequest): UpdateRagConnectionRequest.AsObject;
+  static serializeBinaryToWriter(message: UpdateRagConnectionRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UpdateRagConnectionRequest;
+  static deserializeBinaryFromReader(message: UpdateRagConnectionRequest, reader: jspb.BinaryReader): UpdateRagConnectionRequest;
+}
+
+export namespace UpdateRagConnectionRequest {
+  export type AsObject = {
+    connection?: RagConnectionProto.AsObject;
+    environment: Environment;
+  };
+}
+
+export class DeleteRagConnectionRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: DeleteRagConnectionRequest.AsObject);
+  getId(): string;
+  setId(value: string): DeleteRagConnectionRequest;
+
+  getEnvironment(): Environment;
+  setEnvironment(value: Environment): DeleteRagConnectionRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): DeleteRagConnectionRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: DeleteRagConnectionRequest): DeleteRagConnectionRequest.AsObject;
+  static serializeBinaryToWriter(message: DeleteRagConnectionRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): DeleteRagConnectionRequest;
+  static deserializeBinaryFromReader(message: DeleteRagConnectionRequest, reader: jspb.BinaryReader): DeleteRagConnectionRequest;
+}
+
+export namespace DeleteRagConnectionRequest {
+  export type AsObject = {
+    id: string;
+    environment: Environment;
+  };
+}
+
+export class RagDocumentProto extends jspb.Message {
+  constructor();
+  constructor(opt_data?: RagDocumentProto.AsObject);
+  getId(): string;
+  setId(value: string): RagDocumentProto;
+
+  getRagconnectionid(): string;
+  setRagconnectionid(value: string): RagDocumentProto;
+
+  getFilename(): string;
+  setFilename(value: string): RagDocumentProto;
+
+  getFilesize(): number;
+  setFilesize(value: number): RagDocumentProto;
+
+  getFiletype(): string;
+  setFiletype(value: string): RagDocumentProto;
+
+  getChunkcount(): number;
+  setChunkcount(value: number): RagDocumentProto;
+
+  getStatus(): string;
+  setStatus(value: string): RagDocumentProto;
+
+  getErrormessage(): string;
+  setErrormessage(value: string): RagDocumentProto;
+
+  getCreatedat(): string;
+  setCreatedat(value: string): RagDocumentProto;
+
+  getProcessedchunkcount(): number;
+  setProcessedchunkcount(value: number): RagDocumentProto;
+
+  getTotalchunkcount(): number;
+  setTotalchunkcount(value: number): RagDocumentProto;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RagDocumentProto.AsObject;
+  static toObject(includeInstance: boolean, msg: RagDocumentProto): RagDocumentProto.AsObject;
+  static serializeBinaryToWriter(message: RagDocumentProto, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RagDocumentProto;
+  static deserializeBinaryFromReader(message: RagDocumentProto, reader: jspb.BinaryReader): RagDocumentProto;
+}
+
+export namespace RagDocumentProto {
+  export type AsObject = {
+    id: string;
+    ragconnectionid: string;
+    filename: string;
+    filesize: number;
+    filetype: string;
+    chunkcount: number;
+    status: string;
+    errormessage: string;
+    createdat: string;
+    processedchunkcount: number;
+    totalchunkcount: number;
+  };
+}
+
+export class ListRagDocumentsRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: ListRagDocumentsRequest.AsObject);
+  getRagconnectionid(): string;
+  setRagconnectionid(value: string): ListRagDocumentsRequest;
+
+  getEnvironment(): Environment;
+  setEnvironment(value: Environment): ListRagDocumentsRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): ListRagDocumentsRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: ListRagDocumentsRequest): ListRagDocumentsRequest.AsObject;
+  static serializeBinaryToWriter(message: ListRagDocumentsRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): ListRagDocumentsRequest;
+  static deserializeBinaryFromReader(message: ListRagDocumentsRequest, reader: jspb.BinaryReader): ListRagDocumentsRequest;
+}
+
+export namespace ListRagDocumentsRequest {
+  export type AsObject = {
+    ragconnectionid: string;
+    environment: Environment;
+  };
+}
+
+export class RagDocumentList extends jspb.Message {
+  constructor();
+  constructor(opt_data?: RagDocumentList.AsObject);
+  getDocumentsList(): Array<RagDocumentProto>;
+  setDocumentsList(value: Array<RagDocumentProto>): RagDocumentList;
+  clearDocumentsList(): RagDocumentList;
+  addDocuments(value?: RagDocumentProto, index?: number): RagDocumentProto;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RagDocumentList.AsObject;
+  static toObject(includeInstance: boolean, msg: RagDocumentList): RagDocumentList.AsObject;
+  static serializeBinaryToWriter(message: RagDocumentList, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RagDocumentList;
+  static deserializeBinaryFromReader(message: RagDocumentList, reader: jspb.BinaryReader): RagDocumentList;
+}
+
+export namespace RagDocumentList {
+  export type AsObject = {
+    documentsList: Array<RagDocumentProto.AsObject>;
+  };
+}
+
+export class UploadRagDocumentRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: UploadRagDocumentRequest.AsObject);
+  getRagconnectionid(): string;
+  setRagconnectionid(value: string): UploadRagDocumentRequest;
+
+  getFilename(): string;
+  setFilename(value: string): UploadRagDocumentRequest;
+
+  getFilecontent(): Uint8Array | string;
+  getFilecontent_asU8(): Uint8Array;
+  getFilecontent_asB64(): string;
+  setFilecontent(value: Uint8Array | string): UploadRagDocumentRequest;
+
+  getEnvironment(): Environment;
+  setEnvironment(value: Environment): UploadRagDocumentRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): UploadRagDocumentRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: UploadRagDocumentRequest): UploadRagDocumentRequest.AsObject;
+  static serializeBinaryToWriter(message: UploadRagDocumentRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): UploadRagDocumentRequest;
+  static deserializeBinaryFromReader(message: UploadRagDocumentRequest, reader: jspb.BinaryReader): UploadRagDocumentRequest;
+}
+
+export namespace UploadRagDocumentRequest {
+  export type AsObject = {
+    ragconnectionid: string;
+    filename: string;
+    filecontent: Uint8Array | string;
+    environment: Environment;
+  };
+}
+
+export class DeleteRagDocumentRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: DeleteRagDocumentRequest.AsObject);
+  getId(): string;
+  setId(value: string): DeleteRagDocumentRequest;
+
+  getRagconnectionid(): string;
+  setRagconnectionid(value: string): DeleteRagDocumentRequest;
+
+  getEnvironment(): Environment;
+  setEnvironment(value: Environment): DeleteRagDocumentRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): DeleteRagDocumentRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: DeleteRagDocumentRequest): DeleteRagDocumentRequest.AsObject;
+  static serializeBinaryToWriter(message: DeleteRagDocumentRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): DeleteRagDocumentRequest;
+  static deserializeBinaryFromReader(message: DeleteRagDocumentRequest, reader: jspb.BinaryReader): DeleteRagDocumentRequest;
+}
+
+export namespace DeleteRagDocumentRequest {
+  export type AsObject = {
+    id: string;
+    ragconnectionid: string;
+    environment: Environment;
+  };
+}
+
+export class QueryRagRequest extends jspb.Message {
+  constructor();
+  constructor(opt_data?: QueryRagRequest.AsObject);
+  getRagconnectionid(): string;
+  setRagconnectionid(value: string): QueryRagRequest;
+
+  getQuery(): string;
+  setQuery(value: string): QueryRagRequest;
+
+  getTopk(): number;
+  setTopk(value: number): QueryRagRequest;
+
+  getSystemprompt(): string;
+  setSystemprompt(value: string): QueryRagRequest;
+
+  getEnvironment(): Environment;
+  setEnvironment(value: Environment): QueryRagRequest;
+
+  getLlmconnectionid(): string;
+  setLlmconnectionid(value: string): QueryRagRequest;
+  hasLlmconnectionid(): boolean;
+  clearLlmconnectionid(): QueryRagRequest;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): QueryRagRequest.AsObject;
+  static toObject(includeInstance: boolean, msg: QueryRagRequest): QueryRagRequest.AsObject;
+  static serializeBinaryToWriter(message: QueryRagRequest, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): QueryRagRequest;
+  static deserializeBinaryFromReader(message: QueryRagRequest, reader: jspb.BinaryReader): QueryRagRequest;
+}
+
+export namespace QueryRagRequest {
+  export type AsObject = {
+    ragconnectionid: string;
+    query: string;
+    topk: number;
+    systemprompt: string;
+    environment: Environment;
+    llmconnectionid?: string;
+  };
+
+  export enum LlmconnectionidCase {
+    _LLMCONNECTIONID_NOT_SET = 0,
+    LLMCONNECTIONID = 6,
+  }
+}
+
+export class RagSourceChunk extends jspb.Message {
+  constructor();
+  constructor(opt_data?: RagSourceChunk.AsObject);
+  getDocumentname(): string;
+  setDocumentname(value: string): RagSourceChunk;
+
+  getContent(): string;
+  setContent(value: string): RagSourceChunk;
+
+  getScore(): number;
+  setScore(value: number): RagSourceChunk;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): RagSourceChunk.AsObject;
+  static toObject(includeInstance: boolean, msg: RagSourceChunk): RagSourceChunk.AsObject;
+  static serializeBinaryToWriter(message: RagSourceChunk, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): RagSourceChunk;
+  static deserializeBinaryFromReader(message: RagSourceChunk, reader: jspb.BinaryReader): RagSourceChunk;
+}
+
+export namespace RagSourceChunk {
+  export type AsObject = {
+    documentname: string;
+    content: string;
+    score: number;
+  };
+}
+
+export class QueryRagResponse extends jspb.Message {
+  constructor();
+  constructor(opt_data?: QueryRagResponse.AsObject);
+  getAnswer(): string;
+  setAnswer(value: string): QueryRagResponse;
+
+  getSourcesList(): Array<RagSourceChunk>;
+  setSourcesList(value: Array<RagSourceChunk>): QueryRagResponse;
+  clearSourcesList(): QueryRagResponse;
+  addSources(value?: RagSourceChunk, index?: number): RagSourceChunk;
+
+  serializeBinary(): Uint8Array;
+  toObject(includeInstance?: boolean): QueryRagResponse.AsObject;
+  static toObject(includeInstance: boolean, msg: QueryRagResponse): QueryRagResponse.AsObject;
+  static serializeBinaryToWriter(message: QueryRagResponse, writer: jspb.BinaryWriter): void;
+  static deserializeBinary(bytes: Uint8Array): QueryRagResponse;
+  static deserializeBinaryFromReader(message: QueryRagResponse, reader: jspb.BinaryReader): QueryRagResponse;
+}
+
+export namespace QueryRagResponse {
+  export type AsObject = {
+    answer: string;
+    sourcesList: Array<RagSourceChunk.AsObject>;
   };
 }
 
