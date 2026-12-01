@@ -22,6 +22,7 @@ import (
 	lg "github.com/raenardcruz/floowsynk/CodeGen/go/login"
 	wf "github.com/raenardcruz/floowsynk/CodeGen/go/workflow"
 	db "github.com/raenardcruz/floowsynk/Database"
+	"github.com/raenardcruz/floowsynk/Server/antigravity"
 	"github.com/raenardcruz/floowsynk/Server/crypto"
 	"github.com/raenardcruz/floowsynk/Server/mcp"
 	"github.com/raenardcruz/floowsynk/Server/rag"
@@ -166,6 +167,49 @@ func startRESTServer() {
 
 	mcpServer := mcp.NewServer(DBCon, producer)
 	restServer.HandleFunc("/api/mcp", mcpServer.ServeHTTP)
+
+	agyService := antigravity.NewService(DBCon)
+	restServer.HandleFunc("/api/settings/antigravity", func(w http.ResponseWriter, r *http.Request) {
+		allowGuest := r.Method == http.MethodGet
+		if _, err := authenticateRESTRequest(r, false, allowGuest); err != nil {
+			http.Error(w, "Unauthorized: "+err.Error(), http.StatusUnauthorized)
+			return
+		}
+		agyService.HandleSettings(w, r)
+	})
+	restServer.HandleFunc("/api/settings/rag", func(w http.ResponseWriter, r *http.Request) {
+		allowGuest := r.Method == http.MethodGet
+		if _, err := authenticateRESTRequest(r, false, allowGuest); err != nil {
+			http.Error(w, "Unauthorized: "+err.Error(), http.StatusUnauthorized)
+			return
+		}
+		handleRagSettings(w, r)
+	})
+	restServer.HandleFunc("/api/antigravity/test", func(w http.ResponseWriter, r *http.Request) {
+		if _, err := authenticateRESTRequest(r, false, false); err != nil {
+			http.Error(w, "Unauthorized: "+err.Error(), http.StatusUnauthorized)
+			return
+		}
+		agyService.HandleTestConnection(w, r)
+	})
+	restServer.HandleFunc("/api/antigravity/chat", func(w http.ResponseWriter, r *http.Request) {
+		validation, err := authenticateRESTRequest(r, false, false)
+		if err != nil {
+			http.Error(w, "Unauthorized: "+err.Error(), http.StatusUnauthorized)
+			return
+		}
+		ctx := antigravity.ContextWithUserID(r.Context(), validation.id)
+		agyService.HandleChat(w, r.WithContext(ctx))
+	})
+	restServer.HandleFunc("/api/antigravity/chat/stream", func(w http.ResponseWriter, r *http.Request) {
+		validation, err := authenticateRESTRequest(r, false, false)
+		if err != nil {
+			http.Error(w, "Unauthorized: "+err.Error(), http.StatusUnauthorized)
+			return
+		}
+		ctx := antigravity.ContextWithUserID(r.Context(), validation.id)
+		agyService.HandleChatStream(w, r.WithContext(ctx))
+	})
 
 	mainHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/staging/") {
@@ -1024,6 +1068,31 @@ func listRagModelsHandler(w http.ResponseWriter, r *http.Request) {
 		"models":  models,
 		"baseUrl": client.BaseURL,
 	})
+}
+
+func handleRagSettings(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(rag.GetRagSettings(DBCon))
+	case http.MethodPost, http.MethodPut:
+		var payload rag.SaveRagSettingsPayload
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+			http.Error(w, "Invalid JSON payload: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		updated, err := rag.SaveRagSettings(DBCon, payload)
+		if err != nil {
+			http.Error(w, "Failed to save RAG settings: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(updated)
+	default:
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+	}
 }
 
 

@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	DB "github.com/raenardcruz/floowsynk/Database"
 )
 
 func TestGenerateGeminiContent(t *testing.T) {
@@ -123,5 +125,154 @@ func TestSummarizeWithConnectionFallback(t *testing.T) {
 	}
 	if ans != "Default Ollama RAG summary" {
 		t.Errorf("unexpected answer: %s", ans)
+	}
+}
+
+func cleanupSettingsKeys(db *DB.DatabaseConnection) {
+	keys := []string{
+		DB.SettingAntigravityAPIKey,
+		DB.SettingAntigravityModel,
+		DB.SettingAntigravityGeminiModels,
+		DB.SettingRagOllamaBaseURL,
+		DB.SettingRagEmbeddingModel,
+		DB.SettingRagChatModel,
+		DB.SettingRagLLMConnectionID,
+	}
+	for _, k := range keys {
+		_ = db.DeleteSetting(k)
+	}
+}
+
+func TestResolveSelectedGeminiModel(t *testing.T) {
+	db := &DB.DatabaseConnection{}
+	cleanupSettingsKeys(db)
+	defer cleanupSettingsKeys(db)
+
+	if got := ResolveSelectedGeminiModel(db); got != DefaultGeminiModel {
+		t.Fatalf("expected default %q, got %q", DefaultGeminiModel, got)
+	}
+
+	_ = db.SetSetting(DB.SettingAntigravityModel, "gemini-2.5-pro")
+	if got := ResolveSelectedGeminiModel(db); got != "gemini-2.5-pro" {
+		t.Fatalf("expected selected gemini-2.5-pro, got %q", got)
+	}
+
+	// Custom model listed in SettingAntigravityGeminiModels without "gemini" substring
+	customList, _ := json.Marshal([]map[string]string{
+		{"id": "custom-eval-v1", "name": "Custom Eval"},
+	})
+	_ = db.SetSetting(DB.SettingAntigravityGeminiModels, string(customList))
+	_ = db.SetSetting(DB.SettingAntigravityModel, "custom-eval-v1")
+	if got := ResolveSelectedGeminiModel(db); got != "custom-eval-v1" {
+		t.Fatalf("expected custom-eval-v1, got %q", got)
+	}
+
+	// Local model selected in Antigravity should fall back to first configured Gemini model
+	_ = db.SetSetting(DB.SettingAntigravityModel, "gemma4:26b")
+	if got := ResolveSelectedGeminiModel(db); got != "custom-eval-v1" {
+		t.Fatalf("expected fallback to first configured Gemini model custom-eval-v1, got %q", got)
+	}
+}
+
+func TestSummarizeWithConnection_SettingsGeminiUsesSelectedModel(t *testing.T) {
+	db := &DB.DatabaseConnection{}
+	cleanupSettingsKeys(db)
+	defer cleanupSettingsKeys(db)
+
+	var requestedPath string
+	var requestedKey string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requestedPath = r.URL.Path
+		requestedKey = r.Header.Get("x-goog-api-key")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"candidates": []map[string]interface{}{
+				{
+					"content": map[string]interface{}{
+						"parts": []map[string]interface{}{
+							{"text": "Gemini evaluator answer"},
+						},
+					},
+				},
+			},
+		})
+	}))
+	defer server.Close()
+
+	origBase := geminiAPIBaseURL
+	geminiAPIBaseURL = server.URL
+	defer func() { geminiAPIBaseURL = origBase }()
+
+	_ = db.SetSetting(DB.SettingAntigravityAPIKey, "my-secret-gemini-key")
+	_ = db.SetSetting(DB.SettingAntigravityModel, "gemini-2.5-pro")
+
+	ans, err := SummarizeWithConnection(db, "staging", SettingsGeminiEvaluatorID, "http://localhost:11434", "gemma4", "sys", "user prompt")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if ans != "Gemini evaluator answer" {
+		t.Fatalf("unexpected answer: %q", ans)
+	}
+	if requestedPath != "/v1beta/models/gemini-2.5-pro:generateContent" {
+		t.Fatalf("expected Gemini model path /v1beta/models/gemini-2.5-pro:generateContent, got %q", requestedPath)
+	}
+	if requestedKey != "my-secret-gemini-key" {
+		t.Fatalf("expected x-goog-api-key header, got %q", requestedKey)
+	}
+}
+
+func TestRagSettings_SaveAndResolveEffectiveConnection(t *testing.T) {
+	db := &DB.DatabaseConnection{}
+	cleanupSettingsKeys(db)
+	defer cleanupSettingsKeys(db)
+
+	url := "http://127.0.0.1:11434"
+	embed := "embeddinggemma-2:latest"
+	chat := "gemma4:26b"
+	evalID := SettingsGeminiEvaluatorID
+
+	saved, err := SaveRagSettings(db, SaveRagSettingsPayload{
+		OllamaBaseURL:   &url,
+		EmbeddingModel:  &embed,
+		ChatModel:       &chat,
+		LLMConnectionID: &evalID,
+	})
+	if err != nil {
+		t.Fatalf("SaveRagSettings failed: %v", err)
+	}
+	if saved.OllamaBaseURL != url || saved.EmbeddingModel != embed || saved.ChatModel != chat || saved.LLMConnectionID != SettingsGeminiEvaluatorID {
+		t.Fatalf("unexpected saved settings: %+v", saved)
+	}
+
+	effective := ResolveEffectiveRagConnection(db, DB.RagConnection{
+		ID:              "rag-1",
+		Name:            "KB",
+		OllamaBaseURL:   "http://old-host:11434",
+		EmbeddingModel:  "old-embed",
+		ChatModel:       "old-chat",
+		LLMConnectionID: "",
+	})
+	if effective.OllamaBaseURL != url || effective.EmbeddingModel != embed || effective.ChatModel != chat || effective.LLMConnectionID != SettingsGeminiEvaluatorID {
+		t.Fatalf("unexpected effective connection: %+v", effective)
+	}
+
+	// Clearing LLMConnectionID back to "" (Default Ollama) must also propagate
+	emptyEval := ""
+	saved2, err := SaveRagSettings(db, SaveRagSettingsPayload{
+		LLMConnectionID: &emptyEval,
+	})
+	if err != nil {
+		t.Fatalf("SaveRagSettings clear evaluator failed: %v", err)
+	}
+	if saved2.LLMConnectionID != "" {
+		t.Fatalf("expected cleared LLMConnectionID, got %q", saved2.LLMConnectionID)
+	}
+
+	effective2 := ResolveEffectiveRagConnection(db, DB.RagConnection{
+		ID:              "rag-1",
+		LLMConnectionID: "stale-id",
+	})
+	if effective2.LLMConnectionID != "" {
+		t.Fatalf("expected effective LLMConnectionID to be cleared, got %q", effective2.LLMConnectionID)
 	}
 }

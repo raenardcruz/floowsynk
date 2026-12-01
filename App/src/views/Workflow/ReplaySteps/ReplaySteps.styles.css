@@ -37,7 +37,8 @@
     background: var(--green-4);
 }
 
-.Info {
+.Info,
+.Running {
     background: var(--blue-4);
 }
 
@@ -122,6 +123,7 @@
 .status-badge.Success { background: #d1fae5; color: #047857; }
 .status-badge.Failed { background: #fee2e2; color: #b91c1c; }
 .status-badge.Info { background: #e0e7ff; color: #4338ca; }
+.status-badge.Running { background: #dbeafe; color: #1d4ed8; }
 
 .variables-list {
     display: flex;

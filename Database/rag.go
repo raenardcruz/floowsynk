@@ -60,6 +60,9 @@ func (db *DatabaseConnection) GetRagConnectionEnv(id string, env string) (RagCon
 	if strings.TrimSpace(id) == "" {
 		return RagConnection{}, fmt.Errorf("rag connection id is empty")
 	}
+	if db == nil || db.conn == nil {
+		return RagConnection{}, fmt.Errorf("database connection is nil")
+	}
 	tableName := db.TableFor(env, "rag_connections")
 	var conn RagConnection
 	err := db.conn.Table(tableName).Where("id = ?", id).First(&conn).Error
@@ -77,6 +80,9 @@ func (db *DatabaseConnection) GetRagConnectionEnv(id string, env string) (RagCon
 }
 
 func (db *DatabaseConnection) ListRagConnectionsEnv(env string) ([]RagConnection, error) {
+	if db == nil || db.conn == nil {
+		return nil, nil
+	}
 	tableName := db.TableFor(env, "rag_connections")
 	var conns []RagConnection
 	err := db.conn.Table(tableName).Find(&conns).Error

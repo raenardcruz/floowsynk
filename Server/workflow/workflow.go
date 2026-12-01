@@ -188,6 +188,11 @@ func (wp *WorkflowProcessor) Process(nodeId string) (err error) {
 	// Pinned data check: if the node has pinned mock output, bypass execution
 	if isNodePinned(node) {
 		pinnedVal := getPinnedData(node)
+		if node.Data != nil && node.Data.Variable != nil {
+			if varName := strings.TrimSpace(*node.Data.Variable); varName != "" {
+				wp.setVariable(varName, pinnedVal)
+			}
+		}
 		wp.UpdateStatus(node, proto.NodeStatus_COMPLETED, pinnedVal, "Using pinned mock output", true)
 		return wp.nextProcess(nodeId, "")
 	}

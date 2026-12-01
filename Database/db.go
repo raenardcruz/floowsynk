@@ -6,11 +6,13 @@ import (
 	"log"
 	"os"
 	"strconv"
+	"time"
 
 	"github.com/joho/godotenv"
 	pb "github.com/raenardcruz/floowsynk/CodeGen/go/workflow"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 
 	_ "github.com/lib/pq"
 )
@@ -154,7 +156,18 @@ func ConnectToDatabase() (*DatabaseConnection, error) {
 		AppConfig.DB_USER,
 		AppConfig.DB_PASSWORD,
 		AppConfig.DB_NAME)
-	conn, err := gorm.Open(postgres.Open(connStr), &gorm.Config{})
+	gormLogger := logger.New(
+		log.New(os.Stdout, "\r\n", log.LstdFlags),
+		logger.Config{
+			SlowThreshold:             200 * time.Millisecond,
+			LogLevel:                  logger.Warn,
+			IgnoreRecordNotFoundError: true,
+			Colorful:                  true,
+		},
+	)
+	conn, err := gorm.Open(postgres.Open(connStr), &gorm.Config{
+		Logger: gormLogger,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -217,6 +230,7 @@ func (db *DatabaseConnection) MigrateAndSeedDatabase() error {
 	models := []interface{}{
 		&Users{},
 		&Feature{},
+		&AppSetting{},
 	}
 
 	for _, model := range models {

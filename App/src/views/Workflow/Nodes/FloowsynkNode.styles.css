@@ -126,6 +126,11 @@
   background: linear-gradient(135deg, var(--white-1), var(--red-2));
 }
 
+.node.info {
+  box-shadow: 0 4px 8px var(--blue-4);
+  background: linear-gradient(135deg, var(--white-1), var(--blue-2));
+}
+
 /* Rotating Gradient Border */
 .node.running::before {
   content: "";
@@ -207,13 +212,83 @@
   /* Place behind the node content */
 }
 
+.node.info::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--blue-2), var(--blue-3), var(--blue-5));
+  background-size: 200% 200%;
+  z-index: -1;
+}
+
 .replay-node-selected {
-  border: 2px var(--brown-2) solid;
+  border: 2px solid #6366f1 !important;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.28), 0 10px 24px -4px rgba(99, 102, 241, 0.45) !important;
+  animation: replayNodePulse 1.8s ease-in-out infinite;
+  z-index: 5;
+}
+
+@keyframes replayNodePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.28), 0 10px 24px -4px rgba(99, 102, 241, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(99, 102, 241, 0.16), 0 12px 28px -2px rgba(99, 102, 241, 0.55);
+  }
 }
 
 .node.replay-node-selected:hover {
   transform: none;
-  box-shadow: none;
+}
+
+.node-badges {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.node-viewing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+}
+
+.node-viewing-badge.status-success {
+  background: linear-gradient(135deg, #10b981, #059669);
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.38);
+}
+
+.node-viewing-badge.status-error {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.38);
+}
+
+.node-viewing-badge.status-info,
+.node-viewing-badge.status-running {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.38);
+}
+
+.node-viewing-badge .material-symbols-outlined {
+  font-size: 11px;
 }
 
 .add-btn {
@@ -266,10 +341,54 @@
   box-shadow: 0 4px 16px -2px rgba(245, 158, 11, 0.25), 0 2px 6px -2px rgba(0, 0, 0, 0.04);
 }
 
+/* Status-aware active replay highlight (overrides pinned border when actively viewed) */
+.node.replay-node-selected.success {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28), 0 10px 24px -4px rgba(16, 185, 129, 0.45) !important;
+  animation: replayNodePulseSuccess 1.8s ease-in-out infinite;
+}
+
+@keyframes replayNodePulseSuccess {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28), 0 10px 24px -4px rgba(16, 185, 129, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.16), 0 12px 28px -2px rgba(16, 185, 129, 0.55);
+  }
+}
+
+.node.replay-node-selected.error {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.28), 0 10px 24px -4px rgba(239, 68, 68, 0.45) !important;
+  animation: replayNodePulseError 1.8s ease-in-out infinite;
+}
+
+@keyframes replayNodePulseError {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.28), 0 10px 24px -4px rgba(239, 68, 68, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(239, 68, 68, 0.16), 0 12px 28px -2px rgba(239, 68, 68, 0.55);
+  }
+}
+
+.node.replay-node-selected.info,
+.node.replay-node-selected.running {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.28), 0 10px 24px -4px rgba(59, 130, 246, 0.45) !important;
+  animation: replayNodePulseInfo 1.8s ease-in-out infinite;
+}
+
+@keyframes replayNodePulseInfo {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.28), 0 10px 24px -4px rgba(59, 130, 246, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(59, 130, 246, 0.16), 0 12px 28px -2px rgba(59, 130, 246, 0.55);
+  }
+}
+
 .node-pinned-badge {
-  position: absolute;
-  top: 4px;
-  right: 6px;
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -281,8 +400,6 @@
   padding: 2px 6px;
   border-radius: 6px;
   box-shadow: 0 2px 4px rgba(217, 119, 6, 0.3);
-  z-index: 10;
-  pointer-events: auto;
   cursor: pointer;
   transition: transform 0.15s ease;
 }

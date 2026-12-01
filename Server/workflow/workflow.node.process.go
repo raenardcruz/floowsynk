@@ -236,12 +236,22 @@ func (wp *WorkflowProcessor) ApiNodeProcess(node *proto.Node) (string, error) {
 		url = wp.populateTemplate(*node.Data.Url, nil)
 	}
 	method := "GET"
-	if node.Data != nil && node.Data.Method != nil && *node.Data.Method != "" {
-		method = *node.Data.Method
+	if node.Data != nil && node.Data.Method != nil {
+		if m := strings.TrimSpace(*node.Data.Method); m != "" {
+			method = m
+		}
 	}
 	headers := make([]*proto.KeyValue, 0)
 	if node.Data != nil && node.Data.Headers != nil {
-		headers = append(headers, node.Data.Headers.KeyValueItems...)
+		for _, h := range node.Data.Headers.KeyValueItems {
+			if h == nil {
+				continue
+			}
+			headers = append(headers, &proto.KeyValue{
+				Key:   wp.populateTemplate(h.Key, nil),
+				Value: wp.populateTemplate(h.Value, nil),
+			})
+		}
 	}
 	payloadStr := ""
 	if node.Data != nil && node.Data.Payload != nil {
@@ -249,10 +259,10 @@ func (wp *WorkflowProcessor) ApiNodeProcess(node *proto.Node) (string, error) {
 	}
 	variable := ""
 	if node.Data != nil && node.Data.Variable != nil {
-		variable = *node.Data.Variable
+		variable = strings.TrimSpace(*node.Data.Variable)
 	}
 	var payload interface{}
-	if payloadStr != "" && method != "GET" {
+	if payloadStr != "" && !strings.EqualFold(method, "GET") {
 		if err := json.Unmarshal([]byte(payloadStr), &payload); err != nil {
 			payload = payloadStr
 		}
@@ -267,12 +277,18 @@ func (wp *WorkflowProcessor) ApiNodeProcess(node *proto.Node) (string, error) {
 		wp.UpdateStatus(&replayNode, proto.NodeStatus_FAILED, nil, fmt.Sprintf("Error processing API %s: %v", url, err), true)
 		return "", err
 	}
-	defer func() {
-		wp.UpdateStatus(&replayNode, proto.NodeStatus_COMPLETED, response, fmt.Sprintf("API %s processed successfully", url), true)
-	}()
 	if variable != "" {
 		wp.setVariable(variable, response)
 	}
+	if response == nil {
+		wp.setVariable(OUTPUT, "")
+		if node.Id != "" {
+			wp.setVariable(fmt.Sprintf("node_%s", node.Id), nil)
+		}
+	} else {
+		wp.setVariable(OUTPUT, response)
+	}
+	wp.UpdateStatus(&replayNode, proto.NodeStatus_COMPLETED, response, fmt.Sprintf("API %s processed successfully", url), true)
 	return "", nil
 }
 

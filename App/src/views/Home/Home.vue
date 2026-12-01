@@ -29,6 +29,10 @@
                     <i class="pi pi-compass"></i>
                     <span>Help &amp; Guide</span>
                 </router-link>
+                <router-link to="/settings" class="nav-tab-item" :class="{ active: route.path.startsWith('/settings') }">
+                    <i class="pi pi-cog"></i>
+                    <span>Settings</span>
+                </router-link>
             </div>
         </template>
         
@@ -52,16 +56,12 @@
                 <!-- Quick Help & Walkthrough Button -->
                 <router-link
                     to="/help"
-                    class="theme-toggle-btn help-quick-btn"
+                    class="help-quick-btn"
                     :class="{ active: route.path.startsWith('/help') }"
                     title="Interactive Help & 3D Walkthrough (Shortcut: ?)"
                 >
                     <span class="material-symbols-outlined">help</span>
                 </router-link>
-                <!-- Theme Mode Toggle -->
-                <button type="button" class="theme-toggle-btn" @click="toggleTheme" :title="`Theme: ${themeMode} (click to switch)`">
-                    <span class="material-symbols-outlined">{{ isDark ? 'dark_mode' : 'light_mode' }}</span>
-                </button>
                 <div class="logout" @click="logout" title="Log Out">
                     <span class="material-symbols-outlined">logout</span>
                 </div>
@@ -87,12 +87,10 @@ import { useRoute, useRouter } from 'vue-router'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useStorage } from '@vueuse/core'
 import { SESSION_USER_KEY } from '@/views/Login/Login.constants'
-import { useTheme } from '@/components/Composable/UI/composables/useTheme'
 
 const route = useRoute()
 const router = useRouter()
 const userName = useStorage(SESSION_USER_KEY, 'Guest')
-const { isDark, toggleTheme, themeMode } = useTheme()
 const currentEnv = ref<'staging' | 'production'>(
     (localStorage.getItem('app_environment') as 'staging' | 'production') || 'staging'
 )

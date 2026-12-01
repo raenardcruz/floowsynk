@@ -412,7 +412,10 @@ const ragConnectionOptions = computed(() => {
 })
 
 const ragLlmConnectionOptions = computed(() => {
-    const list = [{ label: 'Default (Ollama Knowledge Base)', value: '' }]
+    const list = [
+        { label: 'Default (RAG Settings)', value: '' },
+        { label: 'Gemini (Settings Model & Key)', value: 'settings_gemini' },
+    ]
     const llmConns = connectionsList.value
         .filter(c => ['google_gemini', 'ollama', 'openai', 'anthropic'].includes((c.connectorid || c.connectorId || '').toLowerCase()))
         .map(c => ({
@@ -848,10 +851,6 @@ const getComponent = (key: string | number, value: any) => {
     border-radius: 10px;
     font-weight: 700;
 }
-[data-theme="dark"] .variables-pill-bar__badge {
-    background: rgba(99, 102, 241, 0.25);
-    color: #a5b4fc;
-}
 
 .variables-pill-bar__chevron {
     font-size: 1.1rem;
@@ -893,25 +892,16 @@ const getComponent = (key: string | number, value: any) => {
     border-color: #6366f1;
     color: #4f46e5;
 }
-[data-theme="dark"] .variables-pill-bar__pill:hover {
-    color: #c7d2fe;
-}
 
 .variables-pill-bar__pill--copied {
     background: rgba(34, 197, 94, 0.2) !important;
     border-color: #22c55e !important;
     color: #15803d !important;
 }
-[data-theme="dark"] .variables-pill-bar__pill--copied {
-    color: #4ade80 !important;
-}
 
 .variables-pill-bar__check {
     font-size: 0.85rem;
     color: #16a34a;
-}
-[data-theme="dark"] .variables-pill-bar__check {
-    color: #4ade80;
 }
 
 /* Variable Filter Search Input */

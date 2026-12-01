@@ -13,17 +13,20 @@ import (
 	"github.com/raenardcruz/floowsynk/Server/crypto"
 )
 
+var geminiAPIBaseURL = "https://generativelanguage.googleapis.com"
+
 // GenerateGeminiContent sends a prompt with optional system instruction to Google Gemini API
 func GenerateGeminiContent(apiKey string, model string, systemPrompt string, userPrompt string) (string, error) {
 	if apiKey == "" {
 		return "", fmt.Errorf("Gemini API key is required")
 	}
-	if model == "" || !strings.Contains(model, "gemini") {
-		model = "gemini-1.5-flash"
+	model = strings.TrimSpace(model)
+	if model == "" {
+		model = DefaultGeminiModel
 	}
 	model = strings.TrimPrefix(model, "models/")
 
-	apiURL := fmt.Sprintf("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent", model)
+	apiURL := fmt.Sprintf("%s/v1beta/models/%s:generateContent", strings.TrimSuffix(geminiAPIBaseURL, "/"), model)
 
 	type Part struct {
 		Text string `json:"text"`
@@ -225,8 +228,15 @@ func SummarizeWithConnection(
 	systemPrompt string,
 	userPrompt string,
 ) (string, error) {
-	if llmConnID != "" && db != nil {
-		conn, err := db.GetConnectionEnv(llmConnID, env)
+	trimmedLLMConnID := strings.TrimSpace(llmConnID)
+	if strings.EqualFold(trimmedLLMConnID, SettingsGeminiEvaluatorID) {
+		apiKey := ResolveSettingsGeminiAPIKey(db)
+		model := ResolveSelectedGeminiModel(db)
+		return GenerateGeminiContent(apiKey, model, systemPrompt, userPrompt)
+	}
+
+	if trimmedLLMConnID != "" && db != nil {
+		conn, err := db.GetConnectionEnv(trimmedLLMConnID, env)
 		if err == nil {
 			var creds map[string]string
 			if conn.Credentials != "" {
@@ -240,11 +250,11 @@ func SummarizeWithConnection(
 
 			switch strings.ToLower(conn.ConnectorID) {
 			case "google_gemini":
-				apiKey := creds["api_key"]
-				model := defaultChatModel
-				if model == "" || !strings.Contains(model, "gemini") {
-					model = "gemini-1.5-flash"
+				apiKey := strings.TrimSpace(creds["api_key"])
+				if apiKey == "" {
+					apiKey = ResolveSettingsGeminiAPIKey(db)
 				}
+				model := ResolveSelectedGeminiModel(db)
 				return GenerateGeminiContent(apiKey, model, systemPrompt, userPrompt)
 
 			case "ollama":

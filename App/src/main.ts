@@ -62,7 +62,7 @@ app.use(PrimeVue, {
   theme: {
     preset: Aura,
     options: {
-      darkModeSelector: '[data-theme="dark"]',
+      darkModeSelector: false,
       cssLayer: {
         name: 'primevue',
         order: 'base, primevue, utilities'

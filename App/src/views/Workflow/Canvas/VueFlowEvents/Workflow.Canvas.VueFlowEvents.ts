@@ -19,6 +19,7 @@ export const useWorkflowCanvasVueFlowEvents = (props: WorkflowCanvasProps, vueFl
   const { tab, setActiveTabToNext, setActiveTabToPrevious } = useTab(props.id)
   const {
     selectedReplayData,
+    replayFocusTrigger,
     replayData,
     isRunning,
     showReplayData,
@@ -178,51 +179,46 @@ export const useWorkflowCanvasVueFlowEvents = (props: WorkflowCanvasProps, vueFl
     }
   }, { dedupe: true })
 
-  watch(selectedReplayData, (newValue) => {
-    if (newValue >= 0 && newValue < replayData.value.length) {
-      const nodeId = replayData.value[newValue]?.nodeid
-      if (!nodeId) return
+  const focusReplayStep = (stepIndex: number) => {
+    if (!showReplayData.value) return
+    if (stepIndex < 0 || stepIndex >= replayData.value.length) return
 
-      const node = tab.value.nodesList?.find((n: any) => n.id === nodeId)
-      if (!node) {
-        console.warn(`Node with ID ${nodeId} not found`)
-        return
-      }
+    const step = replayData.value[stepIndex] as any
+    const nodeId = step?.nodeid || step?.nodeId
+    if (!nodeId) return
 
-      const { setViewport } = vueFlowInstance
-      const targetPosition = {
-        x: node.position?.x ?? 0,
-        y: node.position?.y ?? 0,
-      }
-
-      const currentViewport = vueFlowInstance.getViewport()
-      const animationDuration = 300
-      const frameRate = 60
-      const totalFrames = (animationDuration / 1000) * frameRate
-      const deltaX = (-targetPosition.x - currentViewport.x) / totalFrames
-      const deltaY = (-targetPosition.y - currentViewport.y) / totalFrames
-
-      let frame = 0
-      const animate = () => {
-        if (frame < totalFrames) {
-          setViewport({
-            x: currentViewport.x + deltaX * frame,
-            y: currentViewport.y + deltaY * frame,
-            zoom: 2,
-          })
-          frame++
-          requestAnimationFrame(animate)
-        } else {
-          setViewport({
-            x: -targetPosition.x,
-            y: -targetPosition.y,
-            zoom: 2,
-          })
-        }
-      }
-
-      animate()
+    const graphNode = vueFlowInstance.findNode?.(nodeId)
+    const fallbackNode = tab.value.nodesList?.find((n: any) => n.id === nodeId)
+    const targetNode = graphNode || fallbackNode
+    if (!targetNode) {
+      console.warn(`Node with ID ${nodeId} not found`)
+      return
     }
+
+    const posX = graphNode?.computedPosition?.x ?? targetNode.position?.x ?? 0
+    const posY = graphNode?.computedPosition?.y ?? targetNode.position?.y ?? 0
+    const width = graphNode?.dimensions?.width || Number(targetNode.dimensions?.width) || 210
+    const height = graphNode?.dimensions?.height || Number(targetNode.dimensions?.height) || 70
+
+    if (typeof vueFlowInstance.setCenter === 'function') {
+      const currentZoom = vueFlowInstance.getViewport?.()?.zoom ?? 1
+      const targetZoom = Math.min(Math.max(currentZoom, 0.85), 1.1)
+      vueFlowInstance.setCenter(posX + width / 2, posY + height / 2, {
+        zoom: targetZoom,
+        duration: 300,
+      })
+    } else if (typeof vueFlowInstance.fitView === 'function') {
+      vueFlowInstance.fitView({
+        nodes: [nodeId],
+        padding: 1.5,
+        maxZoom: 1.1,
+        duration: 300,
+      })
+    }
+  }
+
+  watch([selectedReplayData, replayFocusTrigger], ([newValue]) => {
+    focusReplayStep(newValue)
   })
 
   return {

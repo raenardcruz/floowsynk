@@ -54,12 +54,20 @@
 
     <!-- 3. Standard Flow Node -->
     <div v-else class="node no-scroll nopan" :style="nodestyle"
-        :class="{ 'node-selected': node.selected, 'replay-node-selected': isReplayNodeSelected, [nodestatus]: isRunning, 'node-is-pinned': isPinned }"
+        :class="{ 'node-selected': node.selected, 'replay-node-selected': isReplayNodeSelected, [nodestatus]: Boolean(nodestatus) && isRunning, 'node-is-pinned': isPinned }"
         @click="clickHandler">
-        <!-- Pinned Badge Indicator -->
-        <div v-if="isPinned" class="node-pinned-badge" title="Data Pinned (Mock output active)">
-            <span class="material-symbols-outlined">push_pin</span>
-            <span>PINNED</span>
+        <!-- Node Badges (Viewing / Pinned) -->
+        <div v-if="isReplayNodeSelected || isPinned" class="node-badges">
+            <div v-if="isReplayNodeSelected" class="node-viewing-badge"
+                :class="selectedReplayStepStatus ? `status-${selectedReplayStepStatus}` : ''"
+                :title="`Viewing run history step #${selectedReplayStepNumber}${selectedReplayStepStatusLabel ? ` (${selectedReplayStepStatusLabel})` : ''}`">
+                <span class="material-symbols-outlined">{{ selectedReplayStepStatusIcon }}</span>
+                <span>STEP #{{ selectedReplayStepNumber }}<template v-if="selectedReplayStepStatusLabel"> · {{ selectedReplayStepStatusLabel }}</template></span>
+            </div>
+            <div v-if="isPinned" class="node-pinned-badge" title="Data Pinned (Mock output active)">
+                <span class="material-symbols-outlined">push_pin</span>
+                <span>PINNED</span>
+            </div>
         </div>
 
         <div class="icon" :style="{ background: displayIcon ? '#ffffff' : icon?.color, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', border: displayIcon ? '1px solid #e5e7eb' : 'none' }">
@@ -132,7 +140,7 @@ const handleResizeEnd = () => {
 const showSidebar = ref(false)
 const showModal = ref(false)
 const { isRunning, hadOpenModalSidebar, activeInspectorNodeId } = useWorkflowCanvasStore(props.tabid)
-const { nodestatus, isReplayNodeSelected } = useFloowsynkNodeWatchers(props.tabid, node, showSidebar)
+const { nodestatus, isReplayNodeSelected, selectedReplayStepNumber, selectedReplayStepStatus, selectedReplayStepStatusLabel, selectedReplayStepStatusIcon } = useFloowsynkNodeWatchers(props.tabid, node, showSidebar)
 const clickHandler = () => {
     if (node.id === '0') {
         if (isGuest.value) return

@@ -422,8 +422,10 @@ func ListRagConnectionsImpl(env string) ([]*wf.RagConnectionProto, error) {
 
 	var result []*wf.RagConnectionProto
 	for _, c := range dbConns {
+		c = rag.ResolveEffectiveRagConnection(DBCon, c)
 		docCount, _ := DBCon.GetRagDocumentCountEnv(c.ID, env)
 		chunkCount, _ := DBCon.GetRagChunkCountEnv(c.ID, env)
+		llmConnID := c.LLMConnectionID
 		result = append(result, &wf.RagConnectionProto{
 			Id:              c.ID,
 			Name:            c.Name,
@@ -436,7 +438,7 @@ func ListRagConnectionsImpl(env string) ([]*wf.RagConnectionProto, error) {
 			DocumentCount:   int32(docCount),
 			ChunkCount:      int32(chunkCount),
 			IsModified:      c.IsModified,
-			LlmConnectionId: &c.LLMConnectionID,
+			LlmConnectionId: &llmConnID,
 		})
 	}
 	return result, nil
@@ -447,17 +449,27 @@ func CreateRagConnectionImpl(req *wf.RagConnectionProto, env string) (*wf.RagCon
 	if id == "" {
 		id = uuid.New().String()
 	}
-	ollamaURL := rag.NormalizeOllamaURL(req.OllamaBaseUrl)
-	embedModel := req.EmbeddingModel
-	if embedModel == "" {
-		embedModel = "nomic-embed-text"
+	ragCfg := rag.GetRagSettings(DBCon)
+
+	ollamaURL := strings.TrimSpace(req.OllamaBaseUrl)
+	if ollamaURL == "" {
+		ollamaURL = ragCfg.OllamaBaseURL
+	} else {
+		ollamaURL = rag.NormalizeOllamaURL(ollamaURL)
 	}
-	chatModel := req.ChatModel
+	embedModel := strings.TrimSpace(req.EmbeddingModel)
+	if embedModel == "" {
+		embedModel = ragCfg.EmbeddingModel
+	}
+	chatModel := strings.TrimSpace(req.ChatModel)
 	if chatModel == "" {
-		chatModel = "gemma4"
+		chatModel = ragCfg.ChatModel
 	}
 
-	llmConnID := req.GetLlmConnectionId()
+	llmConnID := strings.TrimSpace(req.GetLlmConnectionId())
+	if llmConnID == "" {
+		llmConnID = ragCfg.LLMConnectionID
+	}
 	now := time.Now()
 	conn := DB.RagConnection{
 		ID:              id,
@@ -476,19 +488,21 @@ func CreateRagConnectionImpl(req *wf.RagConnectionProto, env string) (*wf.RagCon
 		return nil, err
 	}
 
+	effective := rag.ResolveEffectiveRagConnection(DBCon, conn)
+	effLLM := effective.LLMConnectionID
 	return &wf.RagConnectionProto{
-		Id:              conn.ID,
-		Name:            conn.Name,
-		OllamaBaseUrl:   conn.OllamaBaseURL,
-		EmbeddingModel:  conn.EmbeddingModel,
-		ChatModel:       conn.ChatModel,
-		Description:     conn.Description,
-		CreatedAt:       conn.CreatedAt.Format(time.RFC3339),
-		UpdatedAt:       conn.UpdatedAt.Format(time.RFC3339),
+		Id:              effective.ID,
+		Name:            effective.Name,
+		OllamaBaseUrl:   effective.OllamaBaseURL,
+		EmbeddingModel:  effective.EmbeddingModel,
+		ChatModel:       effective.ChatModel,
+		Description:     effective.Description,
+		CreatedAt:       effective.CreatedAt.Format(time.RFC3339),
+		UpdatedAt:       effective.UpdatedAt.Format(time.RFC3339),
 		DocumentCount:   0,
 		ChunkCount:      0,
 		IsModified:      false,
-		LlmConnectionId: &conn.LLMConnectionID,
+		LlmConnectionId: &effLLM,
 	}, nil
 }
 
@@ -510,9 +524,7 @@ func UpdateRagConnectionImpl(req *wf.RagConnectionProto, env string) (*wf.RagCon
 	if req.ChatModel != "" {
 		conn.ChatModel = req.ChatModel
 	}
-	if req.Description != "" {
-		conn.Description = req.Description
-	}
+	conn.Description = req.Description
 	if req.LlmConnectionId != nil {
 		conn.LLMConnectionID = req.GetLlmConnectionId()
 	}
@@ -522,22 +534,24 @@ func UpdateRagConnectionImpl(req *wf.RagConnectionProto, env string) (*wf.RagCon
 		return nil, err
 	}
 
-	docCount, _ := DBCon.GetRagDocumentCountEnv(conn.ID, env)
-	chunkCount, _ := DBCon.GetRagChunkCountEnv(conn.ID, env)
+	effective := rag.ResolveEffectiveRagConnection(DBCon, conn)
+	docCount, _ := DBCon.GetRagDocumentCountEnv(effective.ID, env)
+	chunkCount, _ := DBCon.GetRagChunkCountEnv(effective.ID, env)
+	effLLM := effective.LLMConnectionID
 
 	return &wf.RagConnectionProto{
-		Id:              conn.ID,
-		Name:            conn.Name,
-		OllamaBaseUrl:   conn.OllamaBaseURL,
-		EmbeddingModel:  conn.EmbeddingModel,
-		ChatModel:       conn.ChatModel,
-		Description:     conn.Description,
-		CreatedAt:       conn.CreatedAt.Format(time.RFC3339),
-		UpdatedAt:       conn.UpdatedAt.Format(time.RFC3339),
+		Id:              effective.ID,
+		Name:            effective.Name,
+		OllamaBaseUrl:   effective.OllamaBaseURL,
+		EmbeddingModel:  effective.EmbeddingModel,
+		ChatModel:       effective.ChatModel,
+		Description:     effective.Description,
+		CreatedAt:       effective.CreatedAt.Format(time.RFC3339),
+		UpdatedAt:       effective.UpdatedAt.Format(time.RFC3339),
 		DocumentCount:   int32(docCount),
 		ChunkCount:      int32(chunkCount),
-		IsModified:      conn.IsModified,
-		LlmConnectionId: &conn.LLMConnectionID,
+		IsModified:      effective.IsModified,
+		LlmConnectionId: &effLLM,
 	}, nil
 }
 

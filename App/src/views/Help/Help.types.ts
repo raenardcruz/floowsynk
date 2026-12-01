@@ -1,75 +1,28 @@
-export type TourSpeed = 'slow' | 'normal' | 'fast';
-export type HelpSection = 'tour' | 'samples' | 'catalog' | 'faq' | 'all';
+export type WikiCategory =
+    | 'Getting Started'
+    | 'Workflow Canvas'
+    | 'Scripting & Expressions'
+    | 'Connectors & Auth'
+    | 'AI, RAG & MCP'
+    | 'Troubleshooting';
 
-export interface SampleWorkflowDefinition {
-    id: string;
-    tabId: string;
-    title: string;
-    badge: string;
-    badgeColor: string;
-    category: string;
-    icon: string;
-    description: string;
-    workflow: any;
-    testInputHint: string;
-    expectedOutcome: string;
-    keyNodes: string[];
-}
-
-export interface TourStep {
-    id: string;
-    stepNumber: number;
-    shortTitle: string;
-    title: string;
-    badge: string;
-    badgeColor: string;
-    icon: string;
-    summary: string;
-    highlights: {
-        title: string;
-        description: string;
-        icon: string;
-    }[];
-    proTip: string;
-    codeSnippet?: {
-        title: string;
+export interface WikiSection {
+    heading: string;
+    paragraphs: string[];
+    bullets?: string[];
+    code?: {
         language: string;
-        code: string;
+        snippet: string;
     };
-    actionLink?: {
-        label: string;
-        to: string;
-        icon: string;
-    };
-    targetSampleId: string;
-    focusNodeId?: string;
+    tip?: string;
 }
 
-export interface SandboxScriptPreset {
+export interface WikiArticle {
     id: string;
-    name: string;
-    description: string;
-    inputJson: string;
-    code: string;
-}
-
-export interface NodeCatalogEntry {
-    nodetype: string;
-    label: string;
-    category: 'Triggers & Input' | 'Logic & Control' | 'Data Transformation' | 'Custom Scripting' | 'Connectivity' | 'AI & Vector' | 'Canvas & Notes' | 'Output';
-    icon: string;
-    accentColor: string;
-    description: string;
-    inputs: string[];
-    outputs: string[];
-    sampleUse: string;
-    examplePayload: string;
-}
-
-export interface FaqEntry {
-    id: string;
-    category: 'Architecture' | 'Workflow Canvas' | 'Scripting & Variables' | 'Connectors & Auth' | 'RAG & AI' | 'MCP Agent Protocol' | 'Troubleshooting';
-    question: string;
-    answer: string;
+    title: string;
+    category: WikiCategory;
+    summary: string;
+    readTime: string;
     tags: string[];
+    sections: WikiSection[];
 }

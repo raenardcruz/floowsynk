@@ -2,6 +2,7 @@ import dashboard from "@/components/Icons/dashboard.svg";
 import workflow from "@/components/Icons/workflow.svg";
 import connection from "@/components/Icons/connection.svg";
 import help from "@/components/Icons/help.svg";
+import settings from "@/components/Icons/settings.svg";
 
 export const apps = [
     {
@@ -28,5 +29,10 @@ export const apps = [
         "name": "Help & Guide",
         "icon": help,
         "path": "/help"
+    },
+    {
+        "name": "Settings",
+        "icon": settings,
+        "path": "/settings"
     }
 ]

@@ -1,56 +1,38 @@
-import { computed, ref, watch, readonly } from 'vue'
-import { useStorage } from '@vueuse/core'
+import { computed, ref, readonly } from 'vue'
 import type { ThemeMode, ThemeConfig } from '../types'
 
 /**
- * Theme management composable with VueUse integration
- * Provides theme switching, persistence, and CSS custom property management
+ * Theme management composable (light mode only)
  */
 export function useTheme() {
-  // Persist theme preference in localStorage - default to light theme
-  const hasStorage = typeof window !== 'undefined' && typeof window.localStorage?.getItem === 'function'
-  const themeMode = hasStorage
-    ? useStorage<ThemeMode>('floowsynk-theme', 'light', localStorage)
-    : ref<ThemeMode>('light')
-  
-  // Compute the actual theme based on mode
-  const currentTheme = computed(() => {
-    if (themeMode.value === 'auto') {
-      return 'light'
-    }
-    return themeMode.value
-  })
-  
-  // Apply theme to document
-  const applyTheme = (theme: 'light' | 'dark') => {
-    const root = document.documentElement
-    root.setAttribute('data-theme', theme)
-    
-    // Update meta theme-color for mobile browsers
+  const themeMode = ref<ThemeMode>('light')
+  const currentTheme = computed(() => 'light' as const)
+
+  // Clear any previously persisted theme preference and enforce light theme
+  if (typeof window !== 'undefined' && typeof window.localStorage?.removeItem === 'function') {
+    window.localStorage.removeItem('floowsynk-theme')
+  }
+
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('data-theme', 'light')
     const metaThemeColor = document.querySelector('meta[name="theme-color"]')
     if (metaThemeColor) {
-      const bgColor = theme === 'dark' ? '#111827' : '#F9FAFB'
-      metaThemeColor.setAttribute('content', bgColor)
+      metaThemeColor.setAttribute('content', '#F9FAFB')
     }
   }
-  
-  // Watch for theme changes and apply them
-  watch(currentTheme, (newTheme) => {
-    applyTheme(newTheme)
-  }, { immediate: true })
-  
+
   // Theme configuration object
   const themeConfig = computed<ThemeConfig>(() => ({
     colors: {
-      primary: currentTheme.value === 'dark' ? '#3B82F6' : '#14376B',
-      secondary: currentTheme.value === 'dark' ? '#6B7280' : '#374151',
+      primary: '#14376B',
+      secondary: '#374151',
       success: '#10B981',
       warning: '#FF8F00',
       error: '#EF4444',
       info: '#3AA9B6',
-      background: currentTheme.value === 'dark' ? '#111827' : '#F9FAFB',
-      surface: currentTheme.value === 'dark' ? '#374151' : '#FFFFFF',
-      text: currentTheme.value === 'dark' ? '#FFFFFF' : '#111827'
+      background: '#F9FAFB',
+      surface: '#FFFFFF',
+      text: '#111827'
     },
     spacing: {
       xs: '0.25rem',
@@ -71,43 +53,13 @@ export function useTheme() {
       lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
     }
   }))
-  
-  // Theme switching functions
-  const setTheme = (mode: ThemeMode) => {
-    themeMode.value = mode
-  }
-  
-  const toggleTheme = () => {
-    if (themeMode.value === 'light') {
-      setTheme('dark')
-    } else if (themeMode.value === 'dark') {
-      setTheme('auto')
-    } else {
-      setTheme('light')
-    }
-  }
-  
-  const setLightTheme = () => setTheme('light')
-  const setDarkTheme = () => setTheme('dark')
-  const setAutoTheme = () => setTheme('auto')
-  
+
   return {
-    // Reactive state
     themeMode: readonly(themeMode),
     currentTheme: readonly(currentTheme),
     themeConfig: readonly(themeConfig),
-    
-    // Computed properties
-    isDark: computed(() => currentTheme.value === 'dark'),
-    isLight: computed(() => currentTheme.value === 'light'),
-    isAuto: computed(() => themeMode.value === 'auto'),
-    
-    // Methods
-    setTheme,
-    toggleTheme,
-    setLightTheme,
-    setDarkTheme,
-    setAutoTheme
+    isDark: computed(() => false),
+    isLight: computed(() => true)
   }
 }
 

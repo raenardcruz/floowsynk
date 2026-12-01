@@ -2,8 +2,28 @@ package DB
 
 import (
 	"fmt"
+	"sync"
 	"time"
 )
+
+var (
+	inMemoryConnectionsMu sync.RWMutex
+	inMemoryConnections   = make(map[string][]Connection)
+)
+
+// ResetInMemoryConnections clears the in-memory connection fallback store (used in unit tests).
+func ResetInMemoryConnections() {
+	inMemoryConnectionsMu.Lock()
+	defer inMemoryConnectionsMu.Unlock()
+	inMemoryConnections = make(map[string][]Connection)
+}
+
+func normalizeConnEnv(env string) string {
+	if env == "production" {
+		return "production"
+	}
+	return "staging"
+}
 
 type Connection struct {
 	ID          string    `gorm:"primaryKey;type:uuid" json:"id"`
@@ -22,6 +42,13 @@ func (db *DatabaseConnection) AddConnection(conn Connection) error {
 }
 
 func (db *DatabaseConnection) AddConnectionEnv(conn Connection, env string) error {
+	if db == nil || db.conn == nil {
+		e := normalizeConnEnv(env)
+		inMemoryConnectionsMu.Lock()
+		defer inMemoryConnectionsMu.Unlock()
+		inMemoryConnections[e] = append(inMemoryConnections[e], conn)
+		return nil
+	}
 	tableName := db.TableFor(env, "connections")
 	return db.conn.Table(tableName).Create(&conn).Error
 }
@@ -31,6 +58,24 @@ func (db *DatabaseConnection) SaveConnection(conn *Connection) error {
 }
 
 func (db *DatabaseConnection) SaveConnectionEnv(conn *Connection, env string) error {
+	if db == nil || db.conn == nil {
+		if conn == nil {
+			return fmt.Errorf("connection is nil")
+		}
+		e := normalizeConnEnv(env)
+		inMemoryConnectionsMu.Lock()
+		defer inMemoryConnectionsMu.Unlock()
+		list := inMemoryConnections[e]
+		for i := range list {
+			if list[i].ID == conn.ID {
+				list[i] = *conn
+				inMemoryConnections[e] = list
+				return nil
+			}
+		}
+		inMemoryConnections[e] = append(list, *conn)
+		return nil
+	}
 	tableName := db.TableFor(env, "connections")
 	if env == "production" && !conn.IsModified {
 		conn.IsModified = true
@@ -39,6 +84,9 @@ func (db *DatabaseConnection) SaveConnectionEnv(conn *Connection, env string) er
 }
 
 func (db *DatabaseConnection) SavePublishedConnection(conn *Connection) error {
+	if db == nil || db.conn == nil {
+		return db.SaveConnectionEnv(conn, "production")
+	}
 	conn.IsModified = false
 	prodTable := db.TableFor("production", "connections")
 	return db.conn.Table(prodTable).Save(conn).Error
@@ -49,6 +97,24 @@ func (db *DatabaseConnection) GetConnection(id string) (Connection, error) {
 }
 
 func (db *DatabaseConnection) GetConnectionEnv(id string, env string) (Connection, error) {
+	if db == nil || db.conn == nil {
+		e := normalizeConnEnv(env)
+		inMemoryConnectionsMu.RLock()
+		defer inMemoryConnectionsMu.RUnlock()
+		for _, c := range inMemoryConnections[e] {
+			if c.ID == id {
+				return c, nil
+			}
+		}
+		if e == "staging" {
+			for _, c := range inMemoryConnections["production"] {
+				if c.ID == id {
+					return c, nil
+				}
+			}
+		}
+		return Connection{}, fmt.Errorf("connection %s not found", id)
+	}
 	tableName := db.TableFor(env, "connections")
 	var conn Connection
 	err := db.conn.Table(tableName).Where("id = ?", id).First(&conn).Error
@@ -75,6 +141,19 @@ func (db *DatabaseConnection) ListConnectionsByUser(userID string, isAdmin bool)
 }
 
 func (db *DatabaseConnection) ListConnectionsByUserEnv(userID string, isAdmin bool, env string) ([]Connection, error) {
+	if db == nil || db.conn == nil {
+		e := normalizeConnEnv(env)
+		inMemoryConnectionsMu.RLock()
+		defer inMemoryConnectionsMu.RUnlock()
+		list := inMemoryConnections[e]
+		out := make([]Connection, 0, len(list))
+		for _, c := range list {
+			if isAdmin || c.UserID == userID {
+				out = append(out, c)
+			}
+		}
+		return out, nil
+	}
 	tableName := db.TableFor(env, "connections")
 	var conns []Connection
 	query := db.conn.Table(tableName)
@@ -90,6 +169,27 @@ func (db *DatabaseConnection) UpdateConnection(id, name, credentials string) err
 }
 
 func (db *DatabaseConnection) UpdateConnectionEnv(id, name, credentials string, env string) error {
+	if db == nil || db.conn == nil {
+		e := normalizeConnEnv(env)
+		inMemoryConnectionsMu.Lock()
+		defer inMemoryConnectionsMu.Unlock()
+		list := inMemoryConnections[e]
+		for i := range list {
+			if list[i].ID == id {
+				list[i].Name = name
+				if credentials != "" {
+					list[i].Credentials = credentials
+				}
+				list[i].UpdatedAt = time.Now()
+				if e == "production" {
+					list[i].IsModified = true
+				}
+				inMemoryConnections[e] = list
+				return nil
+			}
+		}
+		return nil
+	}
 	tableName := db.TableFor(env, "connections")
 	updates := map[string]interface{}{
 		"name":       name,
@@ -121,6 +221,21 @@ func (db *DatabaseConnection) DeleteConnectionByUser(id string, userID string, i
 }
 
 func (db *DatabaseConnection) DeleteConnectionByUserEnv(id string, userID string, isAdmin bool, env string) error {
+	if db == nil || db.conn == nil {
+		e := normalizeConnEnv(env)
+		inMemoryConnectionsMu.Lock()
+		defer inMemoryConnectionsMu.Unlock()
+		list := inMemoryConnections[e]
+		filtered := make([]Connection, 0, len(list))
+		for _, c := range list {
+			if c.ID == id && (isAdmin || c.UserID == userID) {
+				continue
+			}
+			filtered = append(filtered, c)
+		}
+		inMemoryConnections[e] = filtered
+		return nil
+	}
 	tableName := db.TableFor(env, "connections")
 	query := db.conn.Table(tableName).Where("id = ?", id)
 	if !isAdmin {

@@ -259,15 +259,6 @@ defineExpose<CheckboxExposed>({
   }
 }
 
-/* Dark theme support */
-[data-theme="dark"] .checkbox-label {
-  color: var(--p-surface-0, white);
-}
-
-[data-theme="dark"] .checkbox-container--disabled .checkbox-label {
-  color: var(--p-surface-500, #6b7280);
-}
-
 /* Focus styles */
 :deep(.checkbox-input:focus) + .custom-checkmark {
   box-shadow: 0 0 0 2px var(--p-primary-color, black);

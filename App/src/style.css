@@ -139,32 +139,6 @@
   --white-5: #ffffff;
 }
 
-/* Dark Theme Token Overrides */
-[data-theme="dark"] {
-  --surface-bg: #111827;
-  --surface-card: #1f2937;
-  --surface-elevated: #374151;
-  --surface-subtle: #1f2937;
-  --surface-overlay: rgba(0, 0, 0, 0.65);
-  --text-main: #f9fafb;
-  --text-muted: #cbd5e1;
-  --border-subtle: #374151;
-  --card-glass-bg: rgba(31, 41, 55, 0.9);
-  --card-glass-border: rgba(55, 65, 81, 0.8);
-  --glass-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35), 0 8px 10px -6px rgba(0, 0, 0, 0.25);
-  --glass-black: rgba(2, 6, 23, 0.82);
-  --black-translucent: rgba(0, 0, 0, 0.7);
-  --black-translucent-2: rgba(0, 0, 0, 0.6);
-  --grey-1: #f8fafc;
-  --grey-2: #e2e8f0;
-  --grey-3: #cbd5e1;
-  --grey-4: #64748b;
-  --grey-5: #374151;
-  --grey-6: #1f2937;
-  --grey-7: #475569;
-  --grey-8: #94a3b8;
-}
-
 /* Font family */
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -389,15 +363,6 @@ button:hover {
   animation: shimmer 1.5s infinite;
   border-radius: 8px;
 }
-[data-theme="dark"] .skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    rgba(30, 41, 59, 0.5) 0%,
-    rgba(51, 65, 85, 0.8) 50%,
-    rgba(30, 41, 59, 0.5) 100%
-  );
-  background-size: 200% 100%;
-}
 
 @keyframes shimmer {
   0% { background-position: -200% 0; }
@@ -419,10 +384,6 @@ button:hover {
 
 .vue-flow__background pattern circle {
   fill: #cbd5e1 !important;
-}
-
-[data-theme="dark"] .vue-flow__background pattern circle {
-  fill: rgba(255, 255, 255, 0.15) !important;
 }
 
 .vue-flow__controls {

@@ -7,11 +7,37 @@
           <i class="pi pi-sparkles"></i> RAG Connections & Knowledge Base
         </h1>
         <p class="page-subtitle">
-          Manage Ollama vector knowledge bases, upload documents, and test retrieval chatbot.
+          Manage vector knowledge bases, upload documents, and test the retrieval chatbot.
         </p>
       </div>
-      <button class="btn btn-primary" v-if="!isGuest" @click="openCreateModal">
-        <i class="pi pi-plus"></i> New RAG Connection
+      <div class="header-actions">
+        <button class="btn btn-secondary" @click="goToRagSettings">
+          <i class="pi pi-cog"></i> RAG Settings
+        </button>
+        <button class="btn btn-primary" v-if="!isGuest" @click="openCreateModal">
+          <i class="pi pi-plus"></i> New RAG Connection
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Centralized Settings Banner -->
+    <div class="rag-settings-banner">
+      <div class="rag-settings-pills">
+        <span class="rag-setting-chip">
+          <i class="pi pi-server"></i> Host: <code>{{ ragSettings.ollamaBaseUrl }}</code>
+        </span>
+        <span class="rag-setting-chip">
+          <i class="pi pi-sliders-h"></i> Embed: <code>{{ ragSettings.embeddingModel }}</code>
+        </span>
+        <span class="rag-setting-chip">
+          <i class="pi pi-comments"></i> Chat: <code>{{ ragSettings.chatModel }}</code>
+        </span>
+        <span class="rag-setting-chip">
+          <i class="pi pi-sparkles"></i> Evaluator: <code>{{ activeEvaluatorLabel }}</code>
+        </span>
+      </div>
+      <button type="button" class="btn-link-action" @click="goToRagSettings">
+        Configure in Settings &rarr;
       </button>
     </div>
 
@@ -100,174 +126,30 @@
             <button class="close-btn" @click="showModal = false" title="Close"><i class="pi pi-times"></i></button>
           </div>
 
-          <!-- Provider: Defaulted to Ollama -->
-          <div class="form-group">
-            <label class="form-label">Knowledge Connection Provider</label>
-            <div class="provider-badge-row">
-              <div class="provider-pill active">
-                <i class="pi pi-bolt"></i>
-                <span>Ollama (Local / Self-hosted)</span>
-                <span class="provider-tag">Default</span>
-              </div>
-            </div>
-            <span class="form-hint">
-              RAG Knowledge Connection defaults to local Ollama for zero-cost, private embeddings and chat LLM inference.
-            </span>
-          </div>
-
           <div class="form-group">
             <label class="form-label">Connection Name</label>
             <input type="text" v-model="form.name" class="form-input" placeholder="e.g. Customer Support Knowledge Base" />
           </div>
 
           <div class="form-group">
-            <div class="form-label-row">
-              <label class="form-label">Ollama Base URL</label>
-              <button
-                type="button"
-                class="btn-text-action"
-                @click="loadInstalledModels(false)"
-                :disabled="modelsLoading"
-                title="Scan locally installed Ollama models"
-              >
-                <i class="pi pi-refresh" :class="{ 'pi-spin': modelsLoading }"></i>
-                {{ modelsLoading ? 'Scanning...' : 'Scan Local Models' }}
-              </button>
-            </div>
-            <input
-              type="text"
-              v-model="form.ollamaBaseUrl"
-              class="form-input"
-              placeholder="http://localhost:11434"
-              @blur="onUrlBlur"
-            />
-            <span class="form-hint">
-              Default: <code>http://localhost:11434</code> (or <code>http://host.docker.internal:11434</code> for Docker-deployed instances).
-            </span>
-          </div>
-
-          <!-- Model Detection Status Banner -->
-          <div v-if="modelsLoading" class="models-status-banner loading">
-            <i class="pi pi-spin pi-spinner"></i>
-            <span>Querying locally installed Ollama models...</span>
-          </div>
-          <div v-else-if="installedModels.length > 0" class="models-status-banner success">
-            <i class="pi pi-check-circle"></i>
-            <span>
-              Found <strong>{{ installedModels.length }}</strong> local models
-              <span v-if="embeddingCount > 0">({{ embeddingCount }} embedding, {{ chatCount }} chat)</span>
-            </span>
-          </div>
-          <div v-else-if="modelsSearched" class="models-status-banner warning">
-            <i class="pi pi-exclamation-triangle"></i>
-            <span>Could not query local models from {{ form.ollamaBaseUrl || 'Ollama' }}. Custom model inputs enabled.</span>
-          </div>
-
-          <!-- Embedding Model Dropdown / Custom -->
-          <div class="form-group">
-            <div class="form-label-row">
-              <label class="form-label">Embedding Model</label>
-              <button
-                v-if="installedModels.length > 0"
-                type="button"
-                class="btn-link-action"
-                @click="customEmbedMode = !customEmbedMode"
-              >
-                {{ customEmbedMode ? '← Pick from installed models' : '✏️ Custom model name' }}
-              </button>
-            </div>
-
-            <!-- Dropdown mode -->
-            <div v-if="!customEmbedMode && embeddingModelOptions.length > 0">
-              <select v-model="form.embeddingModel" class="form-input form-select">
-                <option disabled value="">Select an installed embedding model...</option>
-                <option
-                  v-for="opt in embeddingModelOptions"
-                  :key="opt.value"
-                  :value="opt.value"
-                >
-                  {{ opt.label }}
-                </option>
-              </select>
-            </div>
-            <!-- Manual input mode -->
-            <div v-else>
-              <input
-                type="text"
-                v-model="form.embeddingModel"
-                class="form-input"
-                placeholder="e.g. nomic-embed-text or embeddinggemma-2:latest"
-              />
-            </div>
-            <span class="form-hint" v-if="!customEmbedMode && embeddingModelOptions.length > 0">
-              Locally installed Ollama models available for vector embeddings.
-            </span>
-            <span class="form-hint" v-else>
-              Enter an Ollama embedding model name (e.g. <code>nomic-embed-text</code>, <code>all-minilm</code>).
-            </span>
-          </div>
-
-          <!-- Chat LLM Model Dropdown / Custom -->
-          <div class="form-group">
-            <div class="form-label-row">
-              <label class="form-label">Chat LLM Model</label>
-              <button
-                v-if="installedModels.length > 0"
-                type="button"
-                class="btn-link-action"
-                @click="customChatMode = !customChatMode"
-              >
-                {{ customChatMode ? '← Pick from installed models' : '✏️ Custom model name' }}
-              </button>
-            </div>
-
-            <!-- Dropdown mode -->
-            <div v-if="!customChatMode && chatModelOptions.length > 0">
-              <select v-model="form.chatModel" class="form-input form-select">
-                <option disabled value="">Select an installed chat model...</option>
-                <option
-                  v-for="opt in chatModelOptions"
-                  :key="opt.value"
-                  :value="opt.value"
-                >
-                  {{ opt.label }}
-                </option>
-              </select>
-            </div>
-            <!-- Manual input mode -->
-            <div v-else>
-              <input
-                type="text"
-                v-model="form.chatModel"
-                class="form-input"
-                placeholder="e.g. gemma4:e2b-mlx or llama3"
-              />
-            </div>
-            <span class="form-hint" v-if="!customChatMode && chatModelOptions.length > 0">
-              Locally installed Ollama models available to generate responses from context.
-            </span>
-            <span class="form-hint" v-else>
-              Enter an Ollama chat/generation model name (e.g. <code>gemma4</code>, <code>llama3</code>).
-            </span>
-          </div>
-
-          <!-- LLM Summarizer Connection -->
-          <div class="form-group">
-            <label class="form-label">LLM Summarizer Connection (Optional)</label>
-            <select v-model="form.llmConnectionId" class="form-input form-select">
-              <option value="">Default Ollama (Local Knowledge Base host & model)</option>
-              <option v-for="c in llmConnections" :key="c.id" :value="c.id">
-                {{ c.name }} ({{ c.connectorid || c.connectorId }})
-              </option>
-            </select>
-            <span class="form-hint">
-              Optionally route response summarization to a connected LLM (e.g. Gemini, Ollama, OpenAI).
-            </span>
-          </div>
-
-          <div class="form-group">
             <label class="form-label">Description</label>
             <textarea v-model="form.description" class="form-textarea" rows="3" placeholder="Brief description of the documents indexed in this connection..."></textarea>
+          </div>
+
+          <!-- Read-only Settings Configuration Summary -->
+          <div class="modal-config-preview">
+            <div class="modal-config-preview-header">
+              <span><i class="pi pi-cog"></i> Using Settings Configuration</span>
+              <button type="button" class="btn-link-action" @click="goToRagSettings">
+                Edit in Settings &rarr;
+              </button>
+            </div>
+            <div class="modal-config-preview-grid">
+              <div><strong>Ollama Host:</strong> <code>{{ ragSettings.ollamaBaseUrl }}</code></div>
+              <div><strong>Embedding Model:</strong> <code>{{ ragSettings.embeddingModel }}</code></div>
+              <div><strong>Chat Model:</strong> <code>{{ ragSettings.chatModel }}</code></div>
+              <div><strong>LLM Evaluator:</strong> <code>{{ activeEvaluatorLabel }}</code></div>
+            </div>
           </div>
 
           <div class="modal-footer">
@@ -362,8 +244,11 @@
             <span class="chat-llm-label"><i class="pi pi-sparkles"></i> Summarizer:</span>
             <select v-model="activeChatLlmConnId" class="chat-llm-select">
               <option value="">Knowledge Base Default ({{ getSummarizerName(activeChatConn) }})</option>
+              <option :value="SETTINGS_GEMINI_EVALUATOR_ID">
+                Gemini (Settings — {{ activeGeminiModel }})
+              </option>
               <option v-for="c in llmConnections" :key="c.id" :value="c.id">
-                {{ c.name }} ({{ c.connectorid || c.connectorId }})
+                {{ c.name }} ({{ (c.connectorid || c.connectorId || '').toLowerCase() === 'google_gemini' ? activeGeminiModel : (c.connectorid || c.connectorId) }})
               </option>
             </select>
           </div>
@@ -404,6 +289,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import {
@@ -415,17 +301,36 @@ import {
   uploadRagDocument,
   deleteRagDocument,
   queryRag,
-  fetchInstalledOllamaModels,
-  type OllamaModelItem
 } from './Rag.api'
 import { getConnections } from '@/views/Connectors/Connectors.api'
+import {
+  fetchRagSettings,
+  fetchAntigravitySettings,
+  SETTINGS_GEMINI_EVALUATOR_ID,
+  type RagSettings,
+} from '@/views/Settings/Settings.api'
 
+const router = useRouter()
 const toast = useToast()
 const confirm = useConfirm()
 const isGuest = computed(() => localStorage.getItem('sessionToken') === 'guest')
 const connections = ref<any[]>([])
 const availableConnections = ref<any[]>([])
 const loading = ref(true)
+
+const ragSettings = ref<RagSettings>({
+  ollamaBaseUrl: 'http://localhost:11434',
+  embeddingModel: 'nomic-embed-text',
+  chatModel: 'gemma4',
+  llmConnectionId: '',
+  geminiModel: 'gemini-2.5-flash',
+  hasAntigravityKey: false,
+})
+const antigravityModel = ref('gemini-2.5-flash')
+
+const activeGeminiModel = computed(() => {
+  return ragSettings.value.geminiModel || antigravityModel.value || 'gemini-2.5-flash'
+})
 
 const llmConnections = computed(() => {
   return availableConnections.value.filter(c =>
@@ -434,15 +339,34 @@ const llmConnections = computed(() => {
 })
 
 const getSummarizerName = (conn: any) => {
-  if (!conn) return 'Ollama'
+  if (!conn) return `Ollama (${ragSettings.value.chatModel || 'gemma4'})`
   const llmId = conn.llmconnectionid || conn.llmConnectionId
+  if (llmId === SETTINGS_GEMINI_EVALUATOR_ID) {
+    return `Gemini (${activeGeminiModel.value})`
+  }
   if (llmId) {
     const match = availableConnections.value.find(c => c.id === llmId)
     if (match) {
+      const typeId = (match.connectorid || match.connectorId || '').toLowerCase()
+      if (typeId === 'google_gemini') {
+        return `${match.name} (${activeGeminiModel.value})`
+      }
       return `${match.name} (${match.connectorid || match.connectorId})`
     }
   }
-  return `Ollama (${conn.chatmodel || 'gemma4'})`
+  return `Ollama (${conn.chatmodel || ragSettings.value.chatModel || 'gemma4'})`
+}
+
+const activeEvaluatorLabel = computed(() => {
+  return getSummarizerName({
+    llmconnectionid: ragSettings.value.llmConnectionId,
+    chatmodel: ragSettings.value.chatModel,
+  })
+})
+
+const goToRagSettings = () => {
+  showModal.value = false
+  router.push({ path: '/settings', query: { tab: 'rag' } })
 }
 
 const showModal = ref(false)
@@ -451,128 +375,8 @@ const editingId = ref('')
 const saving = ref(false)
 const form = ref({
   name: '',
-  ollamaBaseUrl: 'http://localhost:11434',
-  embeddingModel: 'nomic-embed-text',
-  chatModel: 'gemma4',
   description: '',
-  llmConnectionId: ''
 })
-
-const installedModels = ref<OllamaModelItem[]>([])
-const modelsLoading = ref(false)
-const modelsSearched = ref(false)
-const customEmbedMode = ref(false)
-const customChatMode = ref(false)
-let lastQueriedUrl = ''
-
-const embeddingCount = computed(() => installedModels.value.filter(m => m.isEmbedding).length)
-const chatCount = computed(() => installedModels.value.filter(m => m.isChat).length)
-
-const formatModelSize = (bytes?: number) => {
-  if (!bytes) return ''
-  const gb = bytes / (1024 * 1024 * 1024)
-  if (gb >= 1) return ` (${gb.toFixed(1)} GB)`
-  const mb = bytes / (1024 * 1024)
-  return ` (${mb.toFixed(0)} MB)`
-}
-
-const embeddingModelOptions = computed(() => {
-  if (installedModels.value.length === 0) return []
-
-  const embedModels = installedModels.value.filter(m => m.isEmbedding)
-  const otherModels = installedModels.value.filter(m => !m.isEmbedding)
-
-  const items = [
-    ...embedModels.map(m => ({
-      label: `✨ ${m.name} [Embedding]${formatModelSize(m.size)}`,
-      value: m.name
-    })),
-    ...otherModels.map(m => ({
-      label: `${m.name}${formatModelSize(m.size)}`,
-      value: m.name
-    }))
-  ]
-
-  if (form.value.embeddingModel && !items.some(i => i.value === form.value.embeddingModel)) {
-    items.unshift({
-      label: `${form.value.embeddingModel} (Current)`,
-      value: form.value.embeddingModel
-    })
-  }
-
-  return items
-})
-
-const chatModelOptions = computed(() => {
-  if (installedModels.value.length === 0) return []
-
-  const chatModels = installedModels.value.filter(m => m.isChat)
-  const otherModels = installedModels.value.filter(m => !m.isChat)
-
-  const items = [
-    ...chatModels.map(m => ({
-      label: `💬 ${m.name}${m.parameterSize ? ` (${m.parameterSize})` : ''}${formatModelSize(m.size)}`,
-      value: m.name
-    })),
-    ...otherModels.map(m => ({
-      label: `${m.name}${formatModelSize(m.size)}`,
-      value: m.name
-    }))
-  ]
-
-  if (form.value.chatModel && !items.some(i => i.value === form.value.chatModel)) {
-    items.unshift({
-      label: `${form.value.chatModel} (Current)`,
-      value: form.value.chatModel
-    })
-  }
-
-  return items
-})
-
-const loadInstalledModels = async (autoSelect = false) => {
-  modelsLoading.value = true
-  modelsSearched.value = true
-  try {
-    const res = await fetchInstalledOllamaModels(form.value.ollamaBaseUrl)
-    installedModels.value = res.models
-    lastQueriedUrl = form.value.ollamaBaseUrl.trim()
-
-    if (res.models.length > 0) {
-      if (autoSelect || !form.value.embeddingModel || !form.value.chatModel) {
-        // Prioritize models explicitly detected as embedding
-        const bestEmbed = res.models.find(m => m.isEmbedding) || res.models[0]
-        if (bestEmbed && (autoSelect || !form.value.embeddingModel)) {
-          form.value.embeddingModel = bestEmbed.name
-        }
-
-        // Prioritize models detected as chat / completion
-        const bestChat = res.models.find(m => m.isChat) || res.models[0]
-        if (bestChat && (autoSelect || !form.value.chatModel)) {
-          form.value.chatModel = bestChat.name
-        }
-      }
-      customEmbedMode.value = false
-      customChatMode.value = false
-    } else {
-      customEmbedMode.value = true
-      customChatMode.value = true
-    }
-  } catch (err) {
-    console.error('Error fetching installed models:', err)
-    customEmbedMode.value = true
-    customChatMode.value = true
-  } finally {
-    modelsLoading.value = false
-  }
-}
-
-const onUrlBlur = () => {
-  const url = form.value.ollamaBaseUrl.trim()
-  if (url && url !== lastQueriedUrl) {
-    loadInstalledModels(false)
-  }
-}
 
 const showDocsModal = ref(false)
 const selectedConn = ref<any>(null)
@@ -592,12 +396,18 @@ const chatScrollRef = ref<any>(null)
 const loadConnections = async () => {
   loading.value = true
   try {
-    const [ragList, connsList] = await Promise.all([
+    const [ragList, connsList, ragCfg, agyCfg] = await Promise.all([
       getRagConnections(),
-      getConnections().then(res => res.toObject().connectionsList || []).catch(() => [])
+      getConnections().then(res => res.toObject().connectionsList || []).catch(() => []),
+      fetchRagSettings(),
+      fetchAntigravitySettings(),
     ])
     connections.value = ragList
     availableConnections.value = connsList
+    ragSettings.value = ragCfg
+    if (agyCfg?.model) {
+      antigravityModel.value = agyCfg.model
+    }
   } catch (err) {
     console.error('Failed loading RAG connections:', err)
   } finally {
@@ -611,16 +421,9 @@ const openCreateModal = () => {
   editingId.value = ''
   form.value = {
     name: 'Ollama Knowledge Base',
-    ollamaBaseUrl: 'http://localhost:11434',
-    embeddingModel: '',
-    chatModel: '',
     description: '',
-    llmConnectionId: ''
   }
-  customEmbedMode.value = false
-  customChatMode.value = false
   showModal.value = true
-  loadInstalledModels(true)
 }
 
 const openEditModal = (conn: any) => {
@@ -629,22 +432,18 @@ const openEditModal = (conn: any) => {
   editingId.value = conn.id
   form.value = {
     name: conn.name,
-    ollamaBaseUrl: conn.ollamabaseurl || 'http://localhost:11434',
-    embeddingModel: conn.embeddingmodel,
-    chatModel: conn.chatmodel,
     description: conn.description,
-    llmConnectionId: conn.llmconnectionid || conn.llmConnectionId || ''
   }
   showModal.value = true
-  loadInstalledModels(false)
 }
 
 const handleSave = async () => {
   if (isGuest.value) return
   const name = form.value.name.trim() || 'Ollama Knowledge Base'
-  const ollamaBaseUrl = form.value.ollamaBaseUrl.trim() || 'http://localhost:11434'
-  const embeddingModel = form.value.embeddingModel.trim() || 'nomic-embed-text'
-  const chatModel = form.value.chatModel.trim() || 'gemma4'
+  const ollamaBaseUrl = ragSettings.value.ollamaBaseUrl || 'http://localhost:11434'
+  const embeddingModel = ragSettings.value.embeddingModel || 'nomic-embed-text'
+  const chatModel = ragSettings.value.chatModel || 'gemma4'
+  const llmConnectionId = ragSettings.value.llmConnectionId || ''
 
   saving.value = true
   try {
@@ -656,7 +455,7 @@ const handleSave = async () => {
         embeddingModel,
         chatModel,
         form.value.description,
-        form.value.llmConnectionId
+        llmConnectionId
       )
       toast.add({ severity: 'success', summary: 'Updated', detail: 'RAG connection updated successfully.', life: 3000 })
     } else {
@@ -666,7 +465,7 @@ const handleSave = async () => {
         embeddingModel,
         chatModel,
         form.value.description,
-        form.value.llmConnectionId
+        llmConnectionId
       )
       toast.add({ severity: 'success', summary: 'Created', detail: 'RAG connection created successfully.', life: 3000 })
     }

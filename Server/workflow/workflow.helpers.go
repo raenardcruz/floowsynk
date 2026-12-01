@@ -440,12 +440,64 @@ func (wp *WorkflowProcessor) populateTemplate(text string, data map[string]inter
 	for k, v := range data {
 		joinedMap[k] = v
 	}
+	expandDottedKeys(joinedMap)
 
 	var builder strings.Builder
 	if err := tmpl.Execute(&builder, joinedMap); err != nil {
 		return text
 	}
 	return builder.String()
+}
+
+// expandDottedKeys expands flat dotted keys (e.g. "api.status") into nested maps
+// on a shallow-copied template context without mutating backing maps in ProcessVariables.
+func expandDottedKeys(m map[string]interface{}) {
+	var dottedKeys []string
+	for k := range m {
+		if strings.Contains(k, ".") {
+			dottedKeys = append(dottedKeys, k)
+		}
+	}
+	for _, k := range dottedKeys {
+		parts := strings.Split(k, ".")
+		val := m[k]
+		cur := m
+		valid := true
+		for _, part := range parts[:len(parts)-1] {
+			if part == "" {
+				valid = false
+				break
+			}
+			existing, exists := cur[part]
+			if !exists {
+				next := make(map[string]interface{})
+				cur[part] = next
+				cur = next
+				continue
+			}
+			existingMap, ok := existing.(map[string]interface{})
+			if !ok {
+				valid = false
+				break
+			}
+			cloned := make(map[string]interface{}, len(existingMap))
+			for mk, mv := range existingMap {
+				cloned[mk] = mv
+			}
+			cur[part] = cloned
+			cur = cloned
+		}
+		if !valid {
+			continue
+		}
+		lastPart := parts[len(parts)-1]
+		if lastPart == "" {
+			continue
+		}
+		if _, exists := cur[lastPart]; !exists {
+			cur[lastPart] = val
+		}
+	}
 }
 
 func generateGUID() string {
@@ -568,15 +620,33 @@ func (wp *WorkflowProcessor) makeRequest(url string, method string, headers []*p
 	wp.setVariable("api.status", resp.StatusCode)
 	wp.setVariable("api.headers", resp.Header)
 	wp.setVariable("api.length", resp.ContentLength)
+	wp.setVariable("api", map[string]interface{}{
+		"status":  resp.StatusCode,
+		"headers": resp.Header,
+		"length":  resp.ContentLength,
+		"body":    "",
+	})
 
 	bodyBytes, err := io.ReadAll(io.LimitReader(resp.Body, 25*1024*1024))
 	if err != nil {
 		return nil, err
 	}
 
+	contentLen := resp.ContentLength
+	if contentLen < 0 {
+		contentLen = int64(len(bodyBytes))
+	}
+	wp.setVariable("api.length", contentLen)
+
 	var jsonBody interface{}
 	if err := json.Unmarshal(bodyBytes, &jsonBody); err == nil {
 		wp.setVariable("api.body", jsonBody)
+		wp.setVariable("api", map[string]interface{}{
+			"status":  resp.StatusCode,
+			"headers": resp.Header,
+			"length":  contentLen,
+			"body":    jsonBody,
+		})
 		if resp.StatusCode >= 400 {
 			return jsonBody, fmt.Errorf("HTTP request failed with status code %d", resp.StatusCode)
 		}
@@ -585,6 +655,12 @@ func (wp *WorkflowProcessor) makeRequest(url string, method string, headers []*p
 
 	strBody := string(bodyBytes)
 	wp.setVariable("api.body", strBody)
+	wp.setVariable("api", map[string]interface{}{
+		"status":  resp.StatusCode,
+		"headers": resp.Header,
+		"length":  contentLen,
+		"body":    strBody,
+	})
 	if resp.StatusCode >= 400 {
 		return strBody, fmt.Errorf("HTTP request failed with status code %d: %s", resp.StatusCode, strBody)
 	}

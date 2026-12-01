@@ -1,8 +1,8 @@
 import { ref } from 'vue'
 import { useWorkflowCanvasHooks, useWorkflowCanvasStore } from '../Workflow.Canvas.hooks'
 import { WorkflowCanvasProps } from '../Workflow.Canvas.types'
-import { initWorkflows } from '@/views/Workflow/Process'
-import { useWorkflowStore } from '@/views/Workflow'
+import { initWorkflows } from '@/views/Workflow/Process/Process.List.helper'
+import { useWorkflowStore } from '@/views/Workflow/Workflow.hooks'
 import { NodeStatus, ReplayData, Node } from 'proto/workflow/workflow_pb'
 import {
   createProcess,
@@ -23,6 +23,7 @@ export const useWorkflowCanvasControlButtonActions = (props: WorkflowCanvasProps
   const {
     nodeStatuses,
     replayData,
+    selectedReplayData,
     showReplayData,
     isRunning,
   } = useWorkflowCanvasStore(props.id)
@@ -80,6 +81,7 @@ export const useWorkflowCanvasControlButtonActions = (props: WorkflowCanvasProps
 
   const runProcess = async () => {
     showReplayData.value = false
+    selectedReplayData.value = 0
     replayData.value = []
     nodeStatuses.value = {}
     isRunning.value = true
@@ -109,6 +111,7 @@ export const useWorkflowCanvasControlButtonActions = (props: WorkflowCanvasProps
       }
     })
     stream.on('end', () => {
+      selectedReplayData.value = 0
       showReplayData.value = true
     })
   }

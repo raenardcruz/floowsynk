@@ -241,9 +241,4 @@ defineExpose<PasswordInputExposed>({
 :deep(.p-password-meter) {
   margin-top: 0.5rem;
 }
-
-/* Dark theme support */
-[data-theme="dark"] :deep(.password-input-float-label .p-float-label-active label) {
-  background: var(--p-surface-900, #111827);
-}
 </style>

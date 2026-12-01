@@ -1,8 +1,8 @@
 import { computed } from 'vue'
-import { useTab } from '@/views/Workflow'
-import { useProcessListStore } from '@/views/Workflow/Process'
+import { useTab } from '@/views/Workflow/Workflow.hooks'
+import { useProcessListStore } from '@/views/Workflow/Process/Process.List.hooks'
 import { Workflow } from 'proto/workflow/workflow_pb'
-import { useWorkflowCanvasStore } from '@/views/Workflow/Canvas'
+import { useWorkflowCanvasStore } from '@/views/Workflow/Canvas/Workflow.Canvas.hooks'
 
 const { processes } = useProcessListStore()
 

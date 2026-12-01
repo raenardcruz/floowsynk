@@ -1,10 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	db "github.com/raenardcruz/floowsynk/Database"
 )
 
 func TestListRagModelsHandler_MethodNotAllowed(t *testing.T) {
@@ -113,5 +116,74 @@ func TestListRagModelsHandler_UnreachableURL(t *testing.T) {
 	}
 	if len(resp.Models) != 0 {
 		t.Errorf("expected 0 models, got %d", len(resp.Models))
+	}
+}
+
+func TestHandleRagSettings(t *testing.T) {
+	origDB := DBCon
+	testDB := &db.DatabaseConnection{}
+	DBCon = testDB
+	defer func() {
+		for _, k := range []string{
+			db.SettingAntigravityModel,
+			db.SettingRagOllamaBaseURL,
+			db.SettingRagEmbeddingModel,
+			db.SettingRagChatModel,
+			db.SettingRagLLMConnectionID,
+		} {
+			_ = testDB.DeleteSetting(k)
+		}
+		DBCon = origDB
+	}()
+
+	_ = testDB.SetSetting(db.SettingAntigravityModel, "gemini-2.5-pro")
+
+	// GET defaults
+	getReq := httptest.NewRequest(http.MethodGet, "/api/settings/rag", nil)
+	getRec := httptest.NewRecorder()
+	handleRagSettings(getRec, getReq)
+	if getRec.Code != http.StatusOK {
+		t.Fatalf("GET expected 200, got %d: %s", getRec.Code, getRec.Body.String())
+	}
+
+	var getBody struct {
+		GeminiModel    string `json:"geminiModel"`
+		EmbeddingModel string `json:"embeddingModel"`
+		ChatModel      string `json:"chatModel"`
+	}
+	if err := json.Unmarshal(getRec.Body.Bytes(), &getBody); err != nil {
+		t.Fatalf("GET decode failed: %v", err)
+	}
+	if getBody.GeminiModel != "gemini-2.5-pro" {
+		t.Errorf("expected geminiModel gemini-2.5-pro, got %q", getBody.GeminiModel)
+	}
+
+	// POST update
+	payload := `{"ollamaBaseUrl":"http://127.0.0.1:11434","embeddingModel":"nomic-embed-text","chatModel":"gemma4:26b","llmConnectionId":"settings_gemini"}`
+	postReq := httptest.NewRequest(http.MethodPost, "/api/settings/rag", bytes.NewBufferString(payload))
+	postRec := httptest.NewRecorder()
+	handleRagSettings(postRec, postReq)
+	if postRec.Code != http.StatusOK {
+		t.Fatalf("POST expected 200, got %d: %s", postRec.Code, postRec.Body.String())
+	}
+
+	var postBody struct {
+		OllamaBaseURL   string `json:"ollamaBaseUrl"`
+		ChatModel       string `json:"chatModel"`
+		LLMConnectionID string `json:"llmConnectionId"`
+	}
+	if err := json.Unmarshal(postRec.Body.Bytes(), &postBody); err != nil {
+		t.Fatalf("POST decode failed: %v", err)
+	}
+	if postBody.OllamaBaseURL != "http://127.0.0.1:11434" || postBody.ChatModel != "gemma4:26b" || postBody.LLMConnectionID != "settings_gemini" {
+		t.Errorf("unexpected POST response: %+v", postBody)
+	}
+
+	// Unsupported method
+	delReq := httptest.NewRequest(http.MethodDelete, "/api/settings/rag", nil)
+	delRec := httptest.NewRecorder()
+	handleRagSettings(delRec, delReq)
+	if delRec.Code != http.StatusMethodNotAllowed {
+		t.Errorf("DELETE expected 405, got %d", delRec.Code)
 	}
 }

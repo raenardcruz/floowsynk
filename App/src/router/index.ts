@@ -51,6 +51,11 @@ const routes: RouteRecordRaw[] = [
         path: "help",
         component: () => import('@/views/Help')
       },
+      {
+        name: "Settings",
+        path: "settings",
+        component: () => import('@/views/Settings')
+      },
     ],
     beforeEnter: (_, __, next) => {
       if (!session.value && !checkSession()) {

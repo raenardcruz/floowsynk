@@ -20,12 +20,14 @@
                 <WorkflowCanvas class="content-animation" v-for="tab in tabs.filter(t => t.id === activeTab && !t.id?.startsWith('help-'))" :key="tab.id" :id="tab.id" />
             </div>
         </div>
+        <AntigravityChatBubble />
     </div>
 </template>
 
 <script setup lang="ts">
 import WorkflowsProcessList from "@/views/Workflow/Process/Process.List.vue";
 import { WorkflowCanvas } from "@/views/Workflow/Canvas";
+import { AntigravityChatBubble } from "@/views/Workflow/ChatBubble";
 import { useWorkflowStore } from "./Workflow.hooks";
 import { closeTabById } from './Workflow.helpers';
 

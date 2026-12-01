@@ -90,6 +90,7 @@ func ExtractText(fileName string, content []byte) (string, error) {
 
 // ProcessAndIndexDocument parses a document, chunks it, generates embeddings via Ollama, and persists chunks
 func ProcessAndIndexDocument(db *DB.DatabaseConnection, env string, ragConn DB.RagConnection, doc DB.RagDocument, content []byte) error {
+	ragConn = ResolveEffectiveRagConnection(db, ragConn)
 	rawText, err := ExtractText(doc.FileName, content)
 	if err != nil {
 		doc.Status = "FAILED"
@@ -219,6 +220,7 @@ func getCachedOrParseVector(chunkID string, embeddingJSON string) ([]float32, er
 
 // SearchSimilarChunks retrieves topK most relevant text chunks for a query
 func SearchSimilarChunks(db *DB.DatabaseConnection, env string, ragConn DB.RagConnection, query string, topK int) ([]ScoredChunk, error) {
+	ragConn = ResolveEffectiveRagConnection(db, ragConn)
 	if topK <= 0 {
 		topK = 3
 	}
@@ -274,6 +276,7 @@ func SearchSimilarChunks(db *DB.DatabaseConnection, env string, ragConn DB.RagCo
 
 // PerformRAGQuery handles similarity retrieval + LLM chat response generation
 func PerformRAGQuery(db *DB.DatabaseConnection, env string, ragConn DB.RagConnection, query string, topK int, customSystemPrompt string, llmConnID ...string) (string, []ScoredChunk, error) {
+	ragConn = ResolveEffectiveRagConnection(db, ragConn)
 	scoredChunks, err := SearchSimilarChunks(db, env, ragConn, query, topK)
 	if err != nil {
 		return "", nil, err

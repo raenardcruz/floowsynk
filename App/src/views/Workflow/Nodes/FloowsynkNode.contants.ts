@@ -1,4 +1,4 @@
-import { Group } from '@/views/Workflow'
+import type { Group } from '@/views/Workflow/Workflow.types'
 import {
     Node,
     NodeDataArray,

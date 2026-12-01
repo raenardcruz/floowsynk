@@ -1,9 +1,10 @@
 import { useProcessListStore } from './Process.List.hooks'
 import { getAllWorkflows, listWorkflowRunHistory, getWorkflowHistory } from './Process.List.api'
-import { useWorkflowStore, newProcess } from '@/views/Workflow'
+import { useWorkflowStore } from '@/views/Workflow/Workflow.hooks'
+import { newProcess } from '@/views/Workflow/Workflow.factory'
 import { startNodes } from '@/views/Workflow/Nodes/FloowsynkNode.contants'
 import { Workflow, WorkflowHistory, NodeStatus } from 'proto/workflow/workflow_pb'
-import { useWorkflowCanvasStore } from '../Canvas/Workflow.Canvas.hooks'
+import { useWorkflowCanvasStore, mapNodeStatusToClass } from '../Canvas/Workflow.Canvas.hooks'
 import { getRestUrl } from '@/components/Composable/constants'
 
 export const initWorkflows = async () => {
@@ -77,20 +78,20 @@ export const historyClicked = async (historyItem: WorkflowHistory.AsObject) => {
         tabs.value.push(processes.value.find(process => process.id === historyItem.workflowid) as Workflow.AsObject)
     }
     activeTab.value = historyItem.workflowid
-    const { replayData, showReplayData, isRunning, nodeStatuses } = useWorkflowCanvasStore(historyItem.workflowid)
+    const { replayData, selectedReplayData, showReplayData, isRunning, nodeStatuses } = useWorkflowCanvasStore(historyItem.workflowid)
     isRunning.value = true
     nodeStatuses.value = {}
     replayData.value = []
+    selectedReplayData.value = 0
     showReplayData.value = false
     const resp = await getWorkflowHistory(historyItem.id)
     const dataList = resp.getDataList() || []
     for (const response of dataList) {
         const nodeId = response.getNodeid()
         if (nodeId) {
-            if (response.getStatus() === NodeStatus.FAILED) {
-                nodeStatuses.value[nodeId] = 'error'
-            } else {
-                nodeStatuses.value[nodeId] = 'success'
+            const mappedStatus = mapNodeStatusToClass(response.getStatus())
+            if (mappedStatus) {
+                nodeStatuses.value[nodeId] = mappedStatus
             }
         }
         if (response.getMessage() || response.getStatus() !== NodeStatus.RUNNING) {
